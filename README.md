@@ -55,7 +55,8 @@ excluded.
 pause and cutscenes keep working.
 
 **Map overlay** - markers on the full map for mask shards, spool fragments and
-memory lockets, drawn in the same space as the compass. Placement
+memory lockets, drawn in the same space as the compass. Hornet's own position is
+shown there as well, so the Compass tool slot stays free. Placement
 data is extracted from the game's own assets; found-state is read live from the
 save file, so collected and uncollected can be shown separately (map-o-matic
 mode). A legend appears while markers are visible.
@@ -112,6 +113,7 @@ menu. Values are kept when a hook's master switch is off.
 | `Map.ShowValuables` | false | Also mark rosary/shard stashes, Pale Oil and Bellhome upgrades. |
 | `Map.ShowRelics` | false | Also mark relics. |
 | `Map.ShowKeys` | false | Also mark keys. |
+| `Map.PlayerMarkerWithoutCompass` | true | Show Hornet on the map without equipping the Compass tool. |
 | `Debug.LogEnemyAnimations` | false | Log enemy clips, states, projectile components and map visibility. |
 
 The map overlay needs `collectibles.json` next to the DLL in

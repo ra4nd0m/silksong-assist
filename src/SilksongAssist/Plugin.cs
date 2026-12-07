@@ -49,6 +49,7 @@ namespace SilksongAssist
         internal static ConfigEntry<bool> ShowMapValuables;
         internal static ConfigEntry<bool> ShowMapRelics;
         internal static ConfigEntry<bool> ShowMapKeys;
+        internal static ConfigEntry<bool> ShowPlayerWithoutCompass;
         internal static ConfigEntry<string> SlowMoKeyName;
         internal static ConfigEntry<float> SlowMoFactor;
         internal static ConfigEntry<string> MenuKeyName;
@@ -156,6 +157,9 @@ namespace SilksongAssist
             ShowMapKeys = Config.Bind("Map", "ShowKeys", false,
                 "Also show keys.");
 
+            ShowPlayerWithoutCompass = Config.Bind("Map", "PlayerMarkerWithoutCompass", true,
+                "Show Hornet on the map even when the Compass tool is not equipped.");
+
             SlowMoKeyName = Config.Bind(
                 "SlowMo", "Hotkey", "F9",
                 "Key that toggles slow motion. Any UnityEngine.KeyCode name, e.g. F9, LeftAlt, CapsLock.");
@@ -196,6 +200,7 @@ namespace SilksongAssist
             Verify(typeof(HeroController), "DoSilkRegen", 0);
             Verify(typeof(CurrencyManager), "AddGeo", 1);
             Verify(typeof(CurrencyManager), "AddShards", 1);
+            Verify(typeof(GameMap), "PositionCompassAndCorpse", 0);
         }
 
         private static void Verify(Type type, string methodName, int parameterCount)

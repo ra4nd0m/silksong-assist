@@ -96,6 +96,9 @@ namespace SilksongAssist
             _rows.Add(new FloatRow("Map: legend size",
                 "Scales the map legend panel.",
                 AssistPlugin.MapLegendScale, 0.5f, 3f, 0.25f, "x", null));
+            _rows.Add(new BoolRow("Map: player marker",
+                "Show Hornet on the map without equipping the Compass tool.",
+                AssistPlugin.ShowPlayerWithoutCompass));
             _rows.Add(new BoolRow("Map: valuables",
                 "Also mark rosary and shard stashes, Pale Oil and Bellhome upgrades.",
                 AssistPlugin.ShowMapValuables));
@@ -112,9 +115,9 @@ namespace SilksongAssist
                 AssistPlugin.LogEnemyAnimations));
         }
 
-        private const int SlowMoRow = 19;
+        private const int SlowMoRow = 20;
         private const int MapRow = 12;
-        private const int DebugRow = 20;
+        private const int DebugRow = 21;
 
         private void Update()
         {
