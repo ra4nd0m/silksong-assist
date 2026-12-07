@@ -138,6 +138,20 @@ def world_position(go_tree, objs):
     return position
 
 
+def scene_size(env, objs, script_index):
+    """The map projection divides world coordinates by the tilemap's size."""
+    for obj in env.objects:
+        if obj.type.name != "MonoBehaviour":
+            continue
+        try:
+            tree = obj.read_typetree()
+        except Exception:  # noqa: BLE001
+            continue
+        if "width" in tree and "height" in tree and "layers" in tree:
+            return (float(tree.get("width", 0)), float(tree.get("height", 0)))
+    return (0.0, 0.0)
+
+
 def scan_scene(path, script_index, asset_index):
     try:
         env = UnityPy.load(path)
@@ -233,7 +247,7 @@ def scan_scene(path, script_index, asset_index):
             }
         )
 
-    return records
+    return records, scene_size(env, objs, script_index)
 
 
 def main():
@@ -256,13 +270,20 @@ def main():
     index = []
     totals = collections.Counter()
     for number, path in enumerate(paths, 1):
-        records = scan_scene(path, script_index, asset_index)
+        records, size = scan_scene(path, script_index, asset_index)
         for record in records:
             totals[record["itemClass"] or "(unresolved)"] += 1
         if records:
             with open(os.path.join(args.out, os.path.basename(path) + ".json"), "w", encoding="utf-8") as handle:
                 json.dump(records, handle, indent=1)
-            index.append({"scene": os.path.basename(path), "count": len(records)})
+            index.append(
+                {
+                    "scene": os.path.basename(path),
+                    "count": len(records),
+                    "sizeX": size[0],
+                    "sizeY": size[1],
+                }
+            )
         if number % 25 == 0:
             print(f"  {number}/{len(paths)}", flush=True)
 

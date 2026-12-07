@@ -145,6 +145,7 @@ namespace SilksongAssist
             gameObject.AddComponent<AssistMenu>();
             gameObject.AddComponent<EnemySpacing>();
             gameObject.AddComponent<ProjectilePacer>();
+            gameObject.AddComponent<MapProbe>();
 
             VerifyPatches();
 
