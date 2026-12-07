@@ -64,11 +64,28 @@ namespace SilksongAssist
                 try
                 {
                     _bundle = AssetBundle.LoadFromFile(path);
+                    if (_bundle == null)
+                    {
+                        // Full-compressed (LZMA) bundles cannot be memory-mapped.
+                        byte[] bytes = File.ReadAllBytes(path);
+                        AssistPlugin.Log.LogInfo(
+                            $"Menu font: memory-mapping {file} failed ({bytes.Length} bytes), loading into memory");
+                        _bundle = AssetBundle.LoadFromMemory(bytes);
+                    }
+
                     Font font = FromBundle(_bundle);
                     if (font != null)
                     {
                         AssistPlugin.Log.LogInfo($"Menu font: {font.name} ({file})");
                         return font;
+                    }
+
+                    if (_bundle != null)
+                    {
+                        string[] names = _bundle.GetAllAssetNames();
+                        AssistPlugin.Log.LogWarning(
+                            $"Menu font: {file} has {names.Length} assets, none matched; first: "
+                            + string.Join(", ", names.Length > 5 ? names[..5] : names));
                     }
                 }
                 catch (Exception error)
