@@ -66,6 +66,11 @@ namespace SilksongAssist
         internal static ConfigEntry<bool> EquipAnywhere;
         internal static ConfigEntry<bool> NoDeliveryTimers;
         internal static ConfigEntry<bool> InstantMapUpdates;
+        internal static ConfigEntry<bool> KeepRosariesOnDeath;
+        internal static ConfigEntry<bool> ShopPricesEnabled;
+        internal static ConfigEntry<float> ShopPriceMultiplier;
+        internal static ConfigEntry<bool> StationPricesEnabled;
+        internal static ConfigEntry<float> StationPriceMultiplier;
         internal static ConfigEntry<float> FontScale;
 
         private void Awake()
@@ -234,6 +239,26 @@ namespace SilksongAssist
                 "Quality of life", "InstantMapUpdates", true,
                 "Opening the quick map updates it when you carry the Quill, without resting.");
 
+            KeepRosariesOnDeath = Config.Bind(
+                "Quality of life", "KeepRosariesOnDeath", true,
+                "Your rosary balance survives death and the corpse is cleared.");
+
+            ShopPricesEnabled = Config.Bind(
+                "Quality of life", "ShopPricesEnabled", true,
+                "Master switch for shop price scaling.");
+
+            ShopPriceMultiplier = Config.Bind(
+                "Quality of life", "ShopPriceMultiplier", 0.8f,
+                "Multiplier for shop prices. 1 = vanilla.");
+
+            StationPricesEnabled = Config.Bind(
+                "Quality of life", "StationPricesEnabled", true,
+                "Master switch for station fare scaling.");
+
+            StationPriceMultiplier = Config.Bind(
+                "Quality of life", "StationPriceMultiplier", 0.8f,
+                "Multiplier for fast-travel station fares. 1 = vanilla.");
+
             FontScale = Config.Bind(
                 "Menu", "FontScale", 1.35f,
                 "Scales all menu text. 1 = the original sizes.");
@@ -276,6 +301,9 @@ namespace SilksongAssist
             Verify(typeof(InventoryPaneList), "OnClosingInventory", 0);
             Verify(typeof(HeroController), "TickDeliveryItems", 0);
             Verify(typeof(GameMap), "TryOpenQuickMap", 1);
+            Verify(typeof(HeroController), "Die", 2);
+            Verify(typeof(ShopItem), "get_Cost", 0);
+            Verify(typeof(DialogueYesNoBox), "Open", 13);
         }
 
         private static void Verify(Type type, string methodName, int parameterCount)

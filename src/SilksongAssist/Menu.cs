@@ -208,6 +208,15 @@ namespace SilksongAssist
             _rows.Add(new BoolRow("Instant map updates",
                 "Opening the quick map updates it when you carry the Quill.",
                 AssistPlugin.InstantMapUpdates));
+            _rows.Add(new BoolRow("Keep rosaries on death",
+                "Your balance survives death and the corpse is cleared.",
+                AssistPlugin.KeepRosariesOnDeath));
+            _rows.Add(new FloatRow("Shop prices",
+                "Multiplier on what vendors charge. 1 = vanilla.",
+                AssistPlugin.ShopPriceMultiplier, 0.1f, 1f, 0.05f, "x", AssistPlugin.ShopPricesEnabled));
+            _rows.Add(new FloatRow("Station prices",
+                "Multiplier on fast-travel station fares. 1 = vanilla.",
+                AssistPlugin.StationPriceMultiplier, 0.1f, 1f, 0.05f, "x", AssistPlugin.StationPricesEnabled));
             _rows.Add(new BoolRow("Map: found items",
                 "Draw markers for collectibles you already picked up.",
                 AssistPlugin.ShowMapFoundOnly));
@@ -352,10 +361,10 @@ namespace SilksongAssist
             _codexScroll.y = Mathf.Clamp(_codexScroll.y, 0f, Mathf.Max(0f, content - _codexViewport));
         }
 
-        private const int SlowMoRow = 30;
+        private const int SlowMoRow = 33;
         private const int QolRow = 17;
-        private const int MapRow = 22;
-        private const int DebugRow = 31;
+        private const int MapRow = 25;
+        private const int DebugRow = 34;
 
         private void Update()
         {

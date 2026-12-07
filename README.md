@@ -64,8 +64,9 @@ covers `SpriteFlash` and shared-material flash groups.
 
 **Quality of life** - healing costs a share of the spool based on missing masks,
 single-silk abilities are free, tools can be swapped anywhere, delivery wishes stop
-their failure clock, and the quick map updates on open when you carry the Quill.
-Each one is a separate switch.
+their failure clock, the quick map updates on open when you carry the Quill, your
+rosaries survive death, and shop and station prices can be scaled. Each one is a
+separate switch.
 
 **Collapsible sections** - every section header can be folded, so a short list of
 the parts you care about stays reachable without scrolling past the rest.
@@ -129,6 +130,11 @@ menu. Values are kept when a hook's master switch is off.
 | `Quality of life.EquipAnywhere` | true | Change tools and crests without a bench. |
 | `Quality of life.NoDeliveryTimers` | true | Delivery wishes have no failure clock. |
 | `Quality of life.InstantMapUpdates` | true | Quick map updates on open when carrying the Quill. |
+| `Quality of life.KeepRosariesOnDeath` | true | Balance survives death; the corpse is cleared. |
+| `Quality of life.ShopPricesEnabled` | true | Master switch for shop price scaling. |
+| `Quality of life.ShopPriceMultiplier` | 0.8 | Shop price multiplier. 1 = vanilla. |
+| `Quality of life.StationPricesEnabled` | true | Master switch for station fares. |
+| `Quality of life.StationPriceMultiplier` | 0.8 | Fast-travel fare multiplier. 1 = vanilla. |
 | `Combat.EnemyRecoveryDelay` | 1.6 | Stretches enemy recovery pauses. |
 | `Combat.RecoveryDelayEnabled` | true | Master switch. |
 | `Combat.EnemyTelegraphSpeed` | 0.5 | Playback speed of anticipation animations. |
