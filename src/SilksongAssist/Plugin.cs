@@ -149,6 +149,7 @@ namespace SilksongAssist
             HealthBarScale = Config.Bind("Combat", "HealthBarScale", 1f,
                 "Size multiplier for the enemy health bars.");
 
+
             HealthBarOnlyDamaged = Config.Bind("Combat", "HealthBarsOnlyDamaged", false,
                 "Only show a bar once the enemy has taken damage.");
 

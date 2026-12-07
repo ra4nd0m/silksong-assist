@@ -27,6 +27,7 @@ namespace SilksongAssist
         private readonly Dictionary<int, Bar> _bars = new Dictionary<int, Bar>();
         private float _nextScan;
         private float _fontScale = -1f;
+        private Font _font;
         private GUIStyle _text;
 
         internal static EnemyHealthBars Instance { get; private set; }
@@ -241,17 +242,25 @@ namespace SilksongAssist
 
         private void EnsureStyle(float scale)
         {
-            if (_text != null && Mathf.Approximately(_fontScale, scale))
+            Font font = AssistPlugin.UseGameFont.Value ? GameFont.Font : null;
+            if (_text != null && Mathf.Approximately(_fontScale, scale) && _font == font)
             {
                 return;
             }
 
+            _font = font;
             _fontScale = scale;
             _text = new GUIStyle(GUI.skin.label)
             {
                 fontSize = Mathf.RoundToInt(11f * scale),
                 alignment = TextAnchor.UpperCenter,
             };
+
+            if (font != null)
+            {
+                _text.font = font;
+            }
+
             _text.normal.textColor = new Color(1f, 1f, 1f, 0.9f);
         }
     }
