@@ -198,6 +198,11 @@ namespace SilksongAssist
             return "memento";
         }
 
+        private static float IconScale(string category)
+        {
+            return category == "spool_fragment" || category == "memory_locket" ? 3.3f : 4f;
+        }
+
         private void Build(GameMap map)
         {
             if (_icons.Count == 0)
@@ -278,9 +283,11 @@ namespace SilksongAssist
                 markerObject.layer = Reference != null ? Reference.gameObject.layer : map.gameObject.layer;
 
                 Sprite icon;
-                _icons.TryGetValue(CategoryKey(placement), out icon);
+                string category = CategoryKey(placement);
+                _icons.TryGetValue(category, out icon);
 
-                markerObject.transform.localScale = Vector3.one * (icon != null ? 4f : 0.4f);
+                float scale = icon == null ? 0.4f : IconScale(category);
+                markerObject.transform.localScale = Vector3.one * scale;
 
                 SpriteRenderer renderer = markerObject.AddComponent<SpriteRenderer>();
                 renderer.sprite = icon != null ? icon : Sprite;
