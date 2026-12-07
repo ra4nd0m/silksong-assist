@@ -280,7 +280,7 @@ namespace SilksongAssist
                 Sprite icon;
                 _icons.TryGetValue(CategoryKey(placement), out icon);
 
-                markerObject.transform.localScale = Vector3.one * (icon != null ? 1f : 0.4f);
+                markerObject.transform.localScale = Vector3.one * (icon != null ? 4f : 0.4f);
 
                 SpriteRenderer renderer = markerObject.AddComponent<SpriteRenderer>();
                 renderer.sprite = icon != null ? icon : Sprite;
