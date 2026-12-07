@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using HarmonyLib;
+using HutongGames.PlayMaker;
 using HutongGames.PlayMaker.Actions;
 using UnityEngine;
 
@@ -75,7 +76,18 @@ namespace SilksongAssist
     {
         private static void Postfix(SetVelocity2d __instance)
         {
-            ProjectileSlow.Apply(__instance.Fsm == null ? null : __instance.Fsm.GameObject);
+            ProjectileSlow.Apply(Target(__instance.Fsm, __instance.gameObject));
+        }
+
+        internal static GameObject Target(Fsm fsm, FsmOwnerDefault ownerDefault)
+        {
+            if (fsm == null)
+            {
+                return null;
+            }
+
+            GameObject target = fsm.GetOwnerDefaultTarget(ownerDefault);
+            return target != null ? target : fsm.GameObject;
         }
     }
 
@@ -84,7 +96,7 @@ namespace SilksongAssist
     {
         private static void Postfix(SetVelocityByScale __instance)
         {
-            ProjectileSlow.Apply(__instance.Fsm == null ? null : __instance.Fsm.GameObject);
+            ProjectileSlow.Apply(SetVelocity2dPatch.Target(__instance.Fsm, __instance.gameObject));
         }
     }
 
