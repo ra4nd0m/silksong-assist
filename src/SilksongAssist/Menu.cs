@@ -570,16 +570,27 @@ namespace SilksongAssist
             float k = _styleScale <= 0f ? 1f : _styleScale;
             float x = panel.x + 24f;
             float icon = lineHeight * 0.95f;
+            bool glyphs = UsePlayStationGlyphs();
 
             for (int i = 0; i + 1 < parts.Length; i += 2)
             {
                 string key = parts[i];
                 string text = parts[i + 1];
 
-                if (key.Length > 0 && _prompts.TryGetValue(key, out Texture2D texture) && texture != null)
+                if (key.Length > 0 && glyphs && _prompts.TryGetValue(key, out Texture2D texture) && texture != null)
                 {
                     GUI.DrawTexture(new Rect(x, y, icon, icon), texture, ScaleMode.ScaleToFit, true);
                     x += icon + 5f * k;
+                }
+                else if (key.Length > 0)
+                {
+                    // Xbox pads get their own letters; the bundle only ships
+                    // PlayStation shapes.
+                    GUIStyle keyStyle = _footerText ?? _hint;
+                    string label = key.ToUpperInvariant();
+                    float keyWidth = keyStyle.CalcSize(new GUIContent(label)).x;
+                    GUI.Label(new Rect(x, y, keyWidth + 4f, lineHeight), label, _footerText);
+                    x += keyWidth + 5f * k;
                 }
 
                 GUIStyle style = _footerText ?? _hint;
@@ -587,6 +598,20 @@ namespace SilksongAssist
                 GUI.Label(new Rect(x, y, width + 4f, lineHeight), text, style);
                 x += width + 16f * k;
             }
+        }
+
+        private static bool UsePlayStationGlyphs()
+        {
+            InputDevice device = InputManager.ActiveDevice;
+            string name = device == null ? string.Empty : device.Name;
+            if (string.IsNullOrEmpty(name))
+            {
+                // No device reported: keep the glyphs rather than guess wrongly.
+                return true;
+            }
+
+            string lower = name.ToLowerInvariant();
+            return !lower.Contains("xbox") && !lower.Contains("xinput");
         }
 
         private void EnsurePrompts()
