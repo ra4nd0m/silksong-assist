@@ -59,6 +59,8 @@ namespace SilksongAssist
         internal static ConfigEntry<float> SlowMoFactor;
         internal static ConfigEntry<string> MenuKeyName;
         internal static ConfigEntry<bool> UseGameFont;
+        internal static ConfigEntry<bool> ReduceFlashes;
+        internal static ConfigEntry<float> FlashStrength;
         internal static ConfigEntry<float> FontScale;
 
         private void Awake()
@@ -199,6 +201,14 @@ namespace SilksongAssist
                 "Menu", "UseGameFont", true,
                 "Draw the menu with the game's own Trajan font, read from the installed game files.");
 
+            ReduceFlashes = Config.Bind(
+                "Accessibility", "ReduceFlashes", true,
+                "Scale down sprite hit, pickup and effect flashes instead of removing them.");
+
+            FlashStrength = Config.Bind(
+                "Accessibility", "FlashStrength", 0.4f,
+                "Brightness multiplier for those flashes. 0 = none, 1 = vanilla.");
+
             FontScale = Config.Bind(
                 "Menu", "FontScale", 1.35f,
                 "Scales all menu text. 1 = the original sizes.");
@@ -233,6 +243,8 @@ namespace SilksongAssist
             Verify(typeof(CurrencyManager), "AddGeo", 1);
             Verify(typeof(CurrencyManager), "AddShards", 1);
             Verify(typeof(GameMap), "PositionCompassAndCorpse", 0);
+            Verify(typeof(SpriteFlash), "SetParams", 2);
+            Verify(typeof(FlashMaterialGroup), "Update", 0);
         }
 
         private static void Verify(Type type, string methodName, int parameterCount)

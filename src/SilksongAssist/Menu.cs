@@ -174,6 +174,9 @@ namespace SilksongAssist
             _rows.Add(new BoolRow("Boss bars",
                 "Wider bar with the boss name, for health managers a boss scene lists.",
                 AssistPlugin.HealthBarBossBars));
+            _rows.Add(new FloatRow("Reduce flashes",
+                "Caps the brightness of hit, pickup and effect flashes. X switches it off and keeps the value.",
+                AssistPlugin.FlashStrength, 0f, 1f, 0.05f, string.Empty, AssistPlugin.ReduceFlashes));
             _rows.Add(new BoolRow("Map: found items",
                 "Draw markers for collectibles you already picked up.",
                 AssistPlugin.ShowMapFoundOnly));
@@ -258,9 +261,9 @@ namespace SilksongAssist
             _codexScroll.y = Mathf.Clamp(_codexScroll.y, 0f, Mathf.Max(0f, content - _codexViewport));
         }
 
-        private const int SlowMoRow = 24;
-        private const int MapRow = 16;
-        private const int DebugRow = 25;
+        private const int SlowMoRow = 25;
+        private const int MapRow = 17;
+        private const int DebugRow = 26;
 
         private void Update()
         {
