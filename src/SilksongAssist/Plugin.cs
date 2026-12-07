@@ -42,6 +42,11 @@ namespace SilksongAssist
         internal static ConfigEntry<bool> EnableSilkGain;
         internal static ConfigEntry<float> DropMultiplier;
         internal static ConfigEntry<bool> EnableDropMultiplier;
+        internal static ConfigEntry<bool> EnableHealthBars;
+        internal static ConfigEntry<float> HealthBarScale;
+        internal static ConfigEntry<bool> HealthBarOnlyDamaged;
+        internal static ConfigEntry<bool> HealthBarBossBars;
+        internal static ConfigEntry<bool> HealthBarNumbers;
         internal static ConfigEntry<bool> ShowMapFoundOnly;
         internal static ConfigEntry<bool> ShowMapAlsoMissing;
         internal static ConfigEntry<float> MapMarkerScale;
@@ -136,6 +141,21 @@ namespace SilksongAssist
             EnableDropMultiplier = Config.Bind("Combat", "DropMultiplierEnabled", true,
                 "Master switch for drop scaling. Keeps the value when switched off.");
 
+            EnableHealthBars = Config.Bind("Combat", "HealthBarsEnabled", true,
+                "Draw a health bar under nearby enemies, with numbers.");
+
+            HealthBarScale = Config.Bind("Combat", "HealthBarScale", 1f,
+                "Size multiplier for the enemy health bars.");
+
+            HealthBarOnlyDamaged = Config.Bind("Combat", "HealthBarsOnlyDamaged", false,
+                "Only show a bar once the enemy has taken damage.");
+
+            HealthBarBossBars = Config.Bind("Combat", "HealthBarBosses", true,
+                "Use a wider bar, with the boss name, for health managers listed by a boss scene.");
+
+            HealthBarNumbers = Config.Bind("Combat", "HealthBarNumbers", true,
+                "Show current and maximum health as numbers on small enemy bars.");
+
             ShowMapFoundOnly = Config.Bind("Map", "ShowFound", true,
                 "Draw markers for collectibles you already picked up.");
 
@@ -179,6 +199,7 @@ namespace SilksongAssist
             gameObject.AddComponent<ProjectilePacer>();
             gameObject.AddComponent<MapProbe>();
             gameObject.AddComponent<MapMarkers>();
+            gameObject.AddComponent<EnemyHealthBars>();
 
             VerifyPatches();
 

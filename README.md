@@ -54,6 +54,10 @@ excluded.
 **Slow motion** - a toggled time scale via the game's own `TimeManager`, so
 pause and cutscenes keep working.
 
+**Enemy health bars** - a small bar with hp/max under nearby enemies, and a wider
+one with the name under bosses that a `BossSceneController` lists. Maximum health
+is remembered per enemy, and the bars only appear for things already on screen.
+
 **Tool codex** - a read-only page in the menu listing every tool's damage, damage
 effects (shredding, spearing, searing), poison and zap ticks, silk cost, cooldown
 and capacity, plus your current nail damage, crest and equipped tools. Values are
@@ -97,6 +101,11 @@ menu. Values are kept when a hook's master switch is off.
 | `Combat.SilkGainEnabled` | true | Master switch. |
 | `Combat.DropMultiplier` | 1 | Rosaries and shell shards picked up. |
 | `Combat.DropMultiplierEnabled` | true | Master switch. |
+| `Combat.HealthBarsEnabled` | true | Draw health bars under nearby enemies. |
+| `Combat.HealthBarScale` | 1 | Size multiplier for the bars. |
+| `Combat.HealthBarsOnlyDamaged` | false | Only show a bar once the enemy is hit. |
+| `Combat.HealthBarBosses` | true | Wider bar, with the name, for boss health managers. |
+| `Combat.HealthBarNumbers` | true | Show hp/max on the small bars. |
 | `Combat.EnemyRecoveryDelay` | 1.6 | Stretches enemy recovery pauses. |
 | `Combat.RecoveryDelayEnabled` | true | Master switch. |
 | `Combat.EnemyTelegraphSpeed` | 0.5 | Playback speed of anticipation animations. |

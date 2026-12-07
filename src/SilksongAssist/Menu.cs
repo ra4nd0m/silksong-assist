@@ -90,6 +90,18 @@ namespace SilksongAssist
             _rows.Add(new FloatRow("Enemy attack speed",
                 "Slows the swing itself, for enemies whose wind-up is baked into the attack. 1 = vanilla.",
                 AssistPlugin.AttackAnimSpeed, 0.3f, 1f, 0.05f, "x", AssistPlugin.EnableAttackAnim));
+            _rows.Add(new BoolRow("Enemy health bars",
+                "Small bar with numbers under nearby enemies; a wider one under bosses.",
+                AssistPlugin.EnableHealthBars));
+            _rows.Add(new FloatRow("Health bar size",
+                "Scales the enemy health bars and their numbers.",
+                AssistPlugin.HealthBarScale, 0.5f, 2.5f, 0.25f, "x", null));
+            _rows.Add(new BoolRow("Only damaged enemies",
+                "Hide the bar until an enemy has actually been hit.",
+                AssistPlugin.HealthBarOnlyDamaged));
+            _rows.Add(new BoolRow("Boss bars",
+                "Wider bar with the boss name, for health managers a boss scene lists.",
+                AssistPlugin.HealthBarBossBars));
             _rows.Add(new BoolRow("Map: found items",
                 "Draw markers for collectibles you already picked up.",
                 AssistPlugin.ShowMapFoundOnly));
@@ -168,9 +180,9 @@ namespace SilksongAssist
             _codexScroll.y = Mathf.Clamp(_codexScroll.y, 0f, Mathf.Max(0f, content - _codexViewport));
         }
 
-        private const int SlowMoRow = 20;
-        private const int MapRow = 12;
-        private const int DebugRow = 21;
+        private const int SlowMoRow = 24;
+        private const int MapRow = 16;
+        private const int DebugRow = 25;
 
         private void Update()
         {
