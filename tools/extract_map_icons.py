@@ -42,6 +42,10 @@ SPRITE_TARGETS = {
     "memento": "hunter_nuu_memento_seal",
     "consumable": "I_rosary_necklace_0002_1_frayed",
     "relic": "Hornet_icon_0002_R_bone_record",
+    "prompt_a": "PS4_button_skins_x",
+    "prompt_b": "PS4_button_skins_circle",
+    "prompt_x": "PS4_button_skins_square",
+    "prompt_y": "PS4_button_skins_triangle",
 }
 
 # key -> item asset name whose inventory icon we want

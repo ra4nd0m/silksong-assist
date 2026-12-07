@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
+using BepInEx;
 using BepInEx.Configuration;
 using InControl;
 using UnityEngine;
@@ -45,6 +47,9 @@ namespace SilksongAssist
         private GUIStyle _section;
         private GUIStyle _label;
         private GUIStyle _hint;
+        private GUIStyle _footerText;
+        private readonly Dictionary<string, Texture2D> _prompts = new Dictionary<string, Texture2D>();
+        private bool _promptsLoaded;
         private GUIStyle _value;
         private GUIStyle _button;
         private GUIStyle _toggleOn;
@@ -492,7 +497,9 @@ namespace SilksongAssist
             GUI.Label(new Rect(panel.x + 30f, panel.y + 54f, panel.width - 60f, 24f),
                 "The game is frozen while this is open. Changes apply immediately.", _subtitle);
 
-            Rect view = new Rect(panel.x + 20f, panel.y + 88f, panel.width - 40f, panel.height - 88f - 48f);
+            float footerLine = (_hint != null ? _hint.fontSize : 12) * 1.35f;
+            float footerHeight = footerLine * 2f + 16f * (_styleScale <= 0f ? 1f : _styleScale);
+            Rect view = new Rect(panel.x + 20f, panel.y + 88f, panel.width - 40f, panel.height - 88f - footerHeight - 6f);
             _viewport = view.height;
 
             if (Event.current.type == EventType.ScrollWheel)
@@ -539,18 +546,78 @@ namespace SilksongAssist
             GUI.EndGroup();
 
             // The legend sits outside the scroll area so it cannot be scrolled off.
-            float footerY = panel.y + panel.height - 44f;
-            Color previousFooter = GUI.color;
-            GUI.color = new Color(0f, 0f, 0f, 0.45f);
-            GUI.DrawTexture(new Rect(panel.x + 12f, footerY - 4f, panel.width - 24f, 42f), Texture2D.whiteTexture);
-            GUI.color = previousFooter;
+            DrawFooter(panel, footerHeight, footerLine);
+        }
 
-            GUI.Label(new Rect(panel.x + 24f, footerY, panel.width - 48f, 18f),
-                "D-pad / left stick: move    Left/Right: adjust    A: toggle    X: hook on/off    Y: reset",
-                _hint);
-            GUI.Label(new Rect(panel.x + 24f, footerY + 17f, panel.width - 48f, 18f),
-                "B: close    L3: slow-mo    F8: menu",
-                _hint);
+        private void DrawFooter(Rect panel, float footerHeight, float lineHeight)
+        {
+            EnsurePrompts();
+
+            float footerY = panel.y + panel.height - footerHeight;
+            Color previous = GUI.color;
+            GUI.color = new Color(0f, 0f, 0f, 0.45f);
+            GUI.DrawTexture(new Rect(panel.x + 12f, footerY - 4f, panel.width - 24f, footerHeight), Texture2D.whiteTexture);
+            GUI.color = previous;
+
+            HintLine(panel, footerY + 2f, lineHeight,
+                new[] { "", "D-pad / stick: move", "", "Left/Right: adjust", "a", "toggle", "x", "hook on/off" });
+            HintLine(panel, footerY + lineHeight + 2f, lineHeight,
+                new[] { "y", "reset", "b", "close", "", "L3: slow-mo", "", "F8: menu" });
+        }
+
+        private void HintLine(Rect panel, float y, float lineHeight, string[] parts)
+        {
+            float k = _styleScale <= 0f ? 1f : _styleScale;
+            float x = panel.x + 24f;
+            float icon = lineHeight * 0.95f;
+
+            for (int i = 0; i + 1 < parts.Length; i += 2)
+            {
+                string key = parts[i];
+                string text = parts[i + 1];
+
+                if (key.Length > 0 && _prompts.TryGetValue(key, out Texture2D texture) && texture != null)
+                {
+                    GUI.DrawTexture(new Rect(x, y, icon, icon), texture, ScaleMode.ScaleToFit, true);
+                    x += icon + 5f * k;
+                }
+
+                GUIStyle style = _footerText ?? _hint;
+                float width = style.CalcSize(new GUIContent(text)).x;
+                GUI.Label(new Rect(x, y, width + 4f, lineHeight), text, style);
+                x += width + 16f * k;
+            }
+        }
+
+        private void EnsurePrompts()
+        {
+            if (_promptsLoaded)
+            {
+                return;
+            }
+
+            _promptsLoaded = true;
+            foreach (string key in new[] { "a", "b", "x", "y" })
+            {
+                string path = Path.Combine(Paths.PluginPath, "icons", "prompt_" + key + ".png");
+                try
+                {
+                    if (!File.Exists(path))
+                    {
+                        continue;
+                    }
+
+                    Texture2D texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+                    if (texture.LoadImage(File.ReadAllBytes(path)))
+                    {
+                        _prompts[key] = texture;
+                    }
+                }
+                catch (Exception error)
+                {
+                    AssistPlugin.Log.LogWarning($"Prompt icon {key} failed: {error.Message}");
+                }
+            }
         }
 
         private void DrawCodex(Rect panel)
@@ -752,6 +819,8 @@ namespace SilksongAssist
 
             _hint = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(12f * k), wordWrap = true };
             _hint.normal.textColor = new Color(0.66f, 0.66f, 0.66f);
+
+            _footerText = new GUIStyle(_hint) { wordWrap = false };
 
             _value = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(17f * k), alignment = TextAnchor.MiddleCenter };
             _value.normal.textColor = new Color(0.93f, 0.85f, 0.6f);
