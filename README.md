@@ -153,3 +153,7 @@ The project references the game's own assemblies via `GameDir` in
 
 Delete `SilksongAssist.dll` from `BepInEx/plugins`, or remove BepInEx entirely
 (`winhttp.dll`, `doorstop_config.ini`, the `BepInEx` folder).
+
+The map markers use the game's own item sprites. `tools/extract_map_icons.py`
+pulls them from the sprite atlases into `BepInEx/plugins/icons/`; without those
+PNGs the overlay falls back to coloured dots.

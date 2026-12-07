@@ -41,6 +41,8 @@ namespace SilksongAssist
         private Transform _mapRoot;
         private float _timer;
         private Sprite _sprite;
+        private readonly Dictionary<string, Sprite> _icons = new Dictionary<string, Sprite>();
+        private readonly Dictionary<string, Texture2D> _iconTextures = new Dictionary<string, Texture2D>();
         private SpriteRenderer Reference;
 
         private void Update()
@@ -125,7 +127,8 @@ namespace SilksongAssist
                 }
 
                 _loaded = true;
-                AssistPlugin.Log.LogInfo($"Map markers: {_placements.Count} placements loaded");
+                LoadIcons();
+                AssistPlugin.Log.LogInfo($"Map markers: {_placements.Count} placements loaded, {_icons.Count} icons");
             }
             catch (Exception exception)
             {
@@ -134,8 +137,74 @@ namespace SilksongAssist
             }
         }
 
+        private static readonly string[] IconKeys = { "mask_shard", "spool_fragment", "memory_locket", "memento" };
+
+        private void LoadIcons()
+        {
+            foreach (string key in IconKeys)
+            {
+                if (_icons.ContainsKey(key))
+                {
+                    continue;
+                }
+
+                string path = Path.Combine(Paths.PluginPath, "icons", key + ".png");
+                if (!File.Exists(path))
+                {
+                    continue;
+                }
+
+                try
+                {
+                    Texture2D texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+                    if (!texture.LoadImage(File.ReadAllBytes(path)))
+                    {
+                        continue;
+                    }
+
+                    texture.wrapMode = TextureWrapMode.Clamp;
+                    _icons[key] = Sprite.Create(
+                        texture,
+                        new Rect(0f, 0f, texture.width, texture.height),
+                        new Vector2(0.5f, 0.5f),
+                        700f);
+                    _iconTextures[key] = texture;
+                }
+                catch (Exception exception)
+                {
+                    AssistPlugin.Log.LogWarning($"Map markers: icon '{key}' failed ({exception.Message})");
+                }
+            }
+        }
+
+        private static string CategoryKey(Placement placement)
+        {
+            string item = placement.Item ?? string.Empty;
+            if (item.Contains("Mask Shard"))
+            {
+                return "mask_shard";
+            }
+
+            if (item.Contains("Spool Fragment"))
+            {
+                return "spool_fragment";
+            }
+
+            if (item.Contains("Crest Socket Unlocker"))
+            {
+                return "memory_locket";
+            }
+
+            return "memento";
+        }
+
         private void Build(GameMap map)
         {
+            if (_icons.Count == 0)
+            {
+                LoadIcons();
+            }
+
             GameMapScene[] scenes = map.GetComponentsInChildren<GameMapScene>(true);
             Dictionary<string, GameMapScene> byName = new Dictionary<string, GameMapScene>(StringComparer.OrdinalIgnoreCase);
             for (int i = 0; i < scenes.Length; i++)
@@ -206,12 +275,16 @@ namespace SilksongAssist
                 GameObject markerObject = new GameObject("AssistMarker");
                 markerObject.transform.SetParent(_mapRoot, false);
                 markerObject.transform.localPosition = new Vector3(mapPos.x, mapPos.y, -1f);
-                markerObject.transform.localScale = Vector3.one * 0.4f;
                 markerObject.layer = Reference != null ? Reference.gameObject.layer : map.gameObject.layer;
 
+                Sprite icon;
+                _icons.TryGetValue(CategoryKey(placement), out icon);
+
+                markerObject.transform.localScale = Vector3.one * (icon != null ? 1f : 0.4f);
+
                 SpriteRenderer renderer = markerObject.AddComponent<SpriteRenderer>();
-                renderer.sprite = Sprite;
-                renderer.color = ColourFor(placement);
+                renderer.sprite = icon != null ? icon : Sprite;
+                renderer.color = icon != null ? Color.white : ColourFor(placement);
                 if (Reference != null)
                 {
                     renderer.sortingLayerID = Reference.sortingLayerID;
@@ -346,18 +419,26 @@ namespace SilksongAssist
             label.normal.textColor = Color.white;
             GUI.Label(new Rect(panel.x + 8f, panel.y + 4f, panel.width - 16f, 18f), "Collectibles", label);
 
-            Legend(panel, 1, new Color(1f, 0.42f, 0.42f), "Mask Shard");
-            Legend(panel, 2, new Color(0.55f, 0.8f, 1f), "Spool Fragment");
-            Legend(panel, 3, new Color(1f, 0.86f, 0.4f), "Memory Locket");
-            Legend(panel, 4, new Color(0.82f, 0.62f, 1f), "Memento");
+            Legend(panel, 1, "mask_shard", new Color(1f, 0.42f, 0.42f), "Mask Shard");
+            Legend(panel, 2, "spool_fragment", new Color(0.55f, 0.8f, 1f), "Spool Fragment");
+            Legend(panel, 3, "memory_locket", new Color(1f, 0.86f, 0.4f), "Memory Locket");
+            Legend(panel, 4, "memento", new Color(0.82f, 0.62f, 1f), "Memento");
         }
 
-        private static void Legend(Rect panel, int row, Color colour, string text)
+        private void Legend(Rect panel, int row, string key, Color colour, string text)
         {
-            Color previous = GUI.color;
-            GUI.color = colour;
-            GUI.DrawTexture(new Rect(panel.x + 10f, panel.y + 10f + row * 20f, 12f, 12f), Texture2D.whiteTexture);
-            GUI.color = previous;
+            Rect iconRect = new Rect(panel.x + 10f, panel.y + 10f + row * 20f, 14f, 14f);
+            if (_iconTextures.TryGetValue(key, out Texture2D texture) && texture != null)
+            {
+                GUI.DrawTexture(iconRect, texture, ScaleMode.ScaleToFit, true);
+            }
+            else
+            {
+                Color previous = GUI.color;
+                GUI.color = colour;
+                GUI.DrawTexture(iconRect, Texture2D.whiteTexture);
+                GUI.color = previous;
+            }
 
             GUIStyle label = new GUIStyle(GUI.skin.label) { fontSize = 12 };
             label.normal.textColor = new Color(0.9f, 0.9f, 0.9f);
