@@ -74,7 +74,7 @@ namespace SilksongAssist
                 }
             }
 
-            ComboHeld = Gamepad.Held(InputControlType.Start) && Gamepad.Held(InputControlType.Select);
+            ComboHeld = Gamepad.MenuComboHeld;
 
             if (ComboHeld && !_comboWasHeld)
             {
