@@ -25,6 +25,12 @@ namespace SilksongAssist
             new Regex("antic|windup|wind up|telegraph|tell|prep|ready|raise|aim|gather",
                 RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
+        // Spawn and entrance states lead into attacks but are not wind-ups; slowing
+        // them makes enemies visibly late to exist, which reads as a stutter.
+        private static readonly Regex Appearing =
+            new Regex("spawn|appear|emerge|birth|awaken|intro",
+                RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
         internal static bool IsAttacking(GameObject enemy)
         {
             foreach (FsmState state in ActiveStates(enemy))
@@ -95,6 +101,11 @@ namespace SilksongAssist
             foreach (FsmState state in ActiveStates(enemy))
             {
                 string name = state.Name;
+                if (Appearing.IsMatch(name))
+                {
+                    continue;
+                }
+
                 if (Anticipating.IsMatch(name))
                 {
                     return true;

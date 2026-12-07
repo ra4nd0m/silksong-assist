@@ -15,12 +15,13 @@ namespace SilksongAssist
         private sealed class Bar
         {
             public HealthManager Manager;
+            public Collider2D Collider;
             public float MaxHp;
             public float LastSeen;
             public bool Boss;
         }
 
-        private const float Range = 32f;
+        private const float Range = 60f;
         private const float RescanInterval = 0.5f;
 
         private readonly Dictionary<int, Bar> _bars = new Dictionary<int, Bar>();
@@ -79,14 +80,25 @@ namespace SilksongAssist
                 }
 
                 int id = manager.GetInstanceID();
-                if (_bars.TryGetValue(id, out Bar bar))
+                Bar bar;
+                if (_bars.TryGetValue(id, out bar))
                 {
                     bar.MaxHp = Mathf.Max(bar.MaxHp, manager.hp);
-                    bar.LastSeen = now;
                 }
                 else
                 {
-                    _bars[id] = new Bar { Manager = manager, MaxHp = manager.hp, LastSeen = now };
+                    bar = new Bar { Manager = manager, MaxHp = manager.hp };
+                    _bars[id] = bar;
+                }
+
+                bar.LastSeen = now;
+                if (bar.Collider == null)
+                {
+                    bar.Collider = manager.GetComponent<Collider2D>();
+                    if (bar.Collider == null)
+                    {
+                        bar.Collider = manager.GetComponentInChildren<Collider2D>(true);
+                    }
                 }
             }
 
@@ -112,7 +124,8 @@ namespace SilksongAssist
             HealthManager[] bosses = bossScene != null ? bossScene.bosses : null;
             foreach (Bar bar in _bars.Values)
             {
-                bar.Boss = bosses != null && System.Array.IndexOf(bosses, bar.Manager) >= 0;
+                bool listed = bosses != null && System.Array.IndexOf(bosses, bar.Manager) >= 0;
+                bar.Boss = listed || bar.MaxHp >= 150f;
             }
         }
 
@@ -164,7 +177,7 @@ namespace SilksongAssist
                     continue;
                 }
 
-                Vector3 screen = camera.WorldToScreenPoint(GetAnchor(manager, boss));
+                Vector3 screen = camera.WorldToScreenPoint(GetAnchor(bar, boss));
                 if (screen.z <= 0f)
                 {
                     continue;
@@ -181,14 +194,10 @@ namespace SilksongAssist
             }
         }
 
-        private static Vector3 GetAnchor(HealthManager manager, bool boss)
+        private static Vector3 GetAnchor(Bar bar, bool boss)
         {
-            Collider2D collider = manager.GetComponent<Collider2D>();
-            if (collider == null)
-            {
-                collider = manager.GetComponentInChildren<Collider2D>();
-            }
-
+            HealthManager manager = bar.Manager;
+            Collider2D collider = bar.Collider;
             float bottom = collider != null ? collider.bounds.min.y : manager.transform.position.y - 1f;
             float gap = boss ? 0.55f : 0.25f;
             return new Vector3(manager.transform.position.x, bottom - gap, 0f);
