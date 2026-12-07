@@ -58,7 +58,7 @@ pause and cutscenes keep working.
 one with the name under bosses that a `BossSceneController` lists. Maximum health
 is remembered per enemy, and the bars only appear for things already on screen.
 
-**Reduced flashes** - sprite hit, pickup and effect flashes are scaled down rather
+**Reduced flashes (experimental)** - sprite hit, pickup and effect flashes are scaled down rather
 than removed, so feedback is still visible without the strobe. The multiplier
 covers `SpriteFlash` and shared-material flash groups.
 
@@ -110,7 +110,7 @@ menu. Values are kept when a hook's master switch is off.
 | `Combat.HealthBarsOnlyDamaged` | false | Only show a bar once the enemy is hit. |
 | `Combat.HealthBarBosses` | true | Wider bar, with the name, for boss health managers. |
 | `Combat.HealthBarNumbers` | true | Show hp/max on the small bars. |
-| `Accessibility.ReduceFlashes` | true | Scale down sprite hit/pickup/effect flashes. |
+| `Accessibility.ReduceFlashes` | true | Scale down sprite hit/pickup/effect flashes. Experimental. |
 | `Accessibility.FlashStrength` | 0.4 | Brightness multiplier for those flashes. 1 = vanilla. |
 | `Combat.EnemyRecoveryDelay` | 1.6 | Stretches enemy recovery pauses. |
 | `Combat.RecoveryDelayEnabled` | true | Master switch. |

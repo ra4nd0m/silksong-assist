@@ -203,7 +203,7 @@ namespace SilksongAssist
 
             ReduceFlashes = Config.Bind(
                 "Accessibility", "ReduceFlashes", true,
-                "Scale down sprite hit, pickup and effect flashes instead of removing them.");
+                "Scale down sprite hit, pickup and effect flashes instead of removing them. Experimental: only sprite flashers and shared material groups are covered.");
 
             FlashStrength = Config.Bind(
                 "Accessibility", "FlashStrength", 0.4f,

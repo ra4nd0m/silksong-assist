@@ -174,8 +174,8 @@ namespace SilksongAssist
             _rows.Add(new BoolRow("Boss bars",
                 "Wider bar with the boss name, for health managers a boss scene lists.",
                 AssistPlugin.HealthBarBossBars));
-            _rows.Add(new FloatRow("Reduce flashes",
-                "Caps the brightness of hit, pickup and effect flashes. X switches it off and keeps the value.",
+            _rows.Add(new FloatRow("Reduce flashes (experimental)",
+                "Caps the brightness of hit, pickup and effect flashes. Not fully validated yet; X switches it off and keeps the value.",
                 AssistPlugin.FlashStrength, 0f, 1f, 0.05f, string.Empty, AssistPlugin.ReduceFlashes));
             _rows.Add(new BoolRow("Map: found items",
                 "Draw markers for collectibles you already picked up.",
