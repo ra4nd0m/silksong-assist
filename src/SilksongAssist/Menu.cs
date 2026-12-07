@@ -66,6 +66,9 @@ namespace SilksongAssist
             _rows.Add(new FloatRow("Silk from hits",
                 "Scales silk earned from landing hits, so faster kills don't starve your silk. 1 = vanilla.",
                 AssistPlugin.SilkGainMultiplier, 1f, 5f, 0.5f, "x", AssistPlugin.EnableSilkGain));
+            _rows.Add(new FloatRow("Rosaries & shards",
+                "Scales rosaries and shell shards gained, cutting grind. 1 = vanilla.",
+                AssistPlugin.DropMultiplier, 1f, 5f, 0.5f, "x", AssistPlugin.EnableDropMultiplier));
             _rows.Add(new FloatRow("Gap between enemy attacks",
                 "Stretches enemy recovery pauses, so they attack less often. 1 = vanilla.",
                 AssistPlugin.RecoveryDelayMultiplier, 1f, 3f, 0.1f, "x", AssistPlugin.EnableRecoveryDelay));
@@ -88,8 +91,8 @@ namespace SilksongAssist
                 AssistPlugin.LogEnemyAnimations));
         }
 
-        private const int SlowMoRow = 11;
-        private const int DebugRow = 12;
+        private const int SlowMoRow = 12;
+        private const int DebugRow = 13;
 
         private void Update()
         {

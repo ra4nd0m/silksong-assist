@@ -40,6 +40,8 @@ namespace SilksongAssist
         internal static ConfigEntry<bool> EnableAttackAnim;
         internal static ConfigEntry<float> SilkGainMultiplier;
         internal static ConfigEntry<bool> EnableSilkGain;
+        internal static ConfigEntry<float> DropMultiplier;
+        internal static ConfigEntry<bool> EnableDropMultiplier;
         internal static ConfigEntry<string> SlowMoKeyName;
         internal static ConfigEntry<float> SlowMoFactor;
         internal static ConfigEntry<string> MenuKeyName;
@@ -120,6 +122,12 @@ namespace SilksongAssist
             EnableSilkGain = Config.Bind("Combat", "SilkGainEnabled", true,
                 "Master switch for silk gain scaling. Keeps the value when switched off.");
 
+            DropMultiplier = Config.Bind("Combat", "DropMultiplier", 1f,
+                "Scales rosaries and shell shards gained, cutting grind. 1 = vanilla.");
+
+            EnableDropMultiplier = Config.Bind("Combat", "DropMultiplierEnabled", true,
+                "Master switch for drop scaling. Keeps the value when switched off.");
+
             SlowMoKeyName = Config.Bind(
                 "SlowMo", "Hotkey", "F9",
                 "Key that toggles slow motion. Any UnityEngine.KeyCode name, e.g. F9, LeftAlt, CapsLock.");
@@ -156,6 +164,7 @@ namespace SilksongAssist
             Verify(typeof(SpawnObjectFromGlobalPoolV2), "OnEnter", 0);
             Verify(typeof(HeroController), "AddSilk", 4);
             Verify(typeof(HeroController), "DoSilkRegen", 0);
+            Verify(typeof(CurrencyManager), "ChangeCurrency", 3);
         }
 
         private static void Verify(Type type, string methodName, int parameterCount)

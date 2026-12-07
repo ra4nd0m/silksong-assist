@@ -108,6 +108,26 @@ namespace SilksongAssist
         }
     }
 
+    [HarmonyPatch(typeof(CurrencyManager), "ChangeCurrency")]
+    internal static class CurrencyGainPatch
+    {
+        private static void Prefix(ref int amount)
+        {
+            if (!AssistPlugin.EnableDropMultiplier.Value || amount <= 0)
+            {
+                return;
+            }
+
+            float mult = Mathf.Clamp(AssistPlugin.DropMultiplier.Value, 1f, 5f);
+            if (mult <= 1f)
+            {
+                return;
+            }
+
+            amount = Mathf.Max(1, Mathf.RoundToInt(amount * mult));
+        }
+    }
+
     [HarmonyPatch(typeof(HeroController), "DoSilkRegen")]
     internal static class SilkRegenMarker
     {
