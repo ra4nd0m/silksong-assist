@@ -964,6 +964,14 @@ namespace SilksongAssist
                 return;
             }
 
+            // Hover moves the selection when the mouse is the active device, so
+            // the highlight follows the pointer instead of only the d-pad.
+            if (!_padMode && rect.Contains(Event.current.mousePosition) && _selected != index)
+            {
+                _selected = index;
+                selected = true;
+            }
+
             float k = _styleScale <= 0f ? 1f : _styleScale;
 
             if (selected)
