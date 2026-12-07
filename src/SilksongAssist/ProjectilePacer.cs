@@ -87,6 +87,11 @@ namespace SilksongAssist
                 }
 
                 int id = body.GetInstanceID();
+                if (ProjectileSlow.Patched.Contains(id))
+                {
+                    continue;
+                }
+
                 if (!_entries.TryGetValue(id, out Entry entry) || entry.Body != body.gameObject)
                 {
                     entry = new Entry

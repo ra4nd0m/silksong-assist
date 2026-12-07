@@ -6,6 +6,98 @@ using UnityEngine;
 namespace SilksongAssist
 {
     /// <summary>
+    /// Enemy projectiles are recognised by carrying a DamageHero while having no
+    /// HealthManager of their own. They are slowed by scaling the launch velocity
+    /// by k and gravity by k^2, which keeps the arc's shape and reach and only
+    /// stretches the flight time.
+    /// </summary>
+    internal static class ProjectileSlow
+    {
+        internal static readonly HashSet<int> Patched = new HashSet<int>();
+
+        private static readonly Dictionary<int, Vector2> LastApplied = new Dictionary<int, Vector2>();
+        private static readonly HashSet<int> GravityScaled = new HashSet<int>();
+
+        internal static void Apply(GameObject go)
+        {
+            if (!AssistPlugin.EnableProjectileSlow.Value || go == null)
+            {
+                return;
+            }
+
+            float mult = Mathf.Clamp(AssistPlugin.ProjectileSpeed.Value, 0.1f, 1f);
+            if (mult >= 1f)
+            {
+                return;
+            }
+
+            if (go.GetComponentInParent<HealthManager>() != null || go.GetComponentInParent<HeroController>() != null)
+            {
+                return;
+            }
+
+            if (go.GetComponent<DamageHero>() == null && go.GetComponentInChildren<DamageHero>() == null)
+            {
+                return;
+            }
+
+            Rigidbody2D body = go.GetComponentInParent<Rigidbody2D>();
+            if (body == null)
+            {
+                return;
+            }
+
+            int id = body.GetInstanceID();
+            Vector2 velocity = body.linearVelocity;
+
+            // Some FSM actions re-apply their velocity every frame, and some read
+            // the current velocity as their base. Only scale values we have not
+            // produced ourselves, or the speed decays frame after frame.
+            if (LastApplied.TryGetValue(id, out Vector2 previous)
+                && (velocity - previous).sqrMagnitude < 0.0001f)
+            {
+                return;
+            }
+
+            body.linearVelocity = velocity * mult;
+            LastApplied[id] = body.linearVelocity;
+            Patched.Add(id);
+
+            if (GravityScaled.Add(id))
+            {
+                body.gravityScale *= mult * mult;
+            }
+        }
+    }
+
+    [HarmonyPatch(typeof(SetVelocity2d), "DoSetVelocity")]
+    internal static class SetVelocity2dPatch
+    {
+        private static void Postfix(SetVelocity2d __instance)
+        {
+            ProjectileSlow.Apply(__instance.Fsm == null ? null : __instance.Fsm.GameObject);
+        }
+    }
+
+    [HarmonyPatch(typeof(SetVelocityByScale), "DoSetVelocity")]
+    internal static class SetVelocityByScalePatch
+    {
+        private static void Postfix(SetVelocityByScale __instance)
+        {
+            ProjectileSlow.Apply(__instance.Fsm == null ? null : __instance.Fsm.GameObject);
+        }
+    }
+
+    [HarmonyPatch(typeof(ProjectileVelocityManager), "UpdateVelocity")]
+    internal static class ProjectileVelocityManagerPatch
+    {
+        private static void Postfix(ProjectileVelocityManager __instance)
+        {
+            ProjectileSlow.Apply(__instance.gameObject);
+        }
+    }
+
+    /// <summary>
     /// Drops a configurable share of enemy projectile spawns outright, so a volley
     /// becomes readable instead of a wall. Non-projectile spawns are untouched.
     /// </summary>
