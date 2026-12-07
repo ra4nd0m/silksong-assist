@@ -77,6 +77,13 @@ namespace SilksongAssist
                     continue;
                 }
 
+                // Never stretch a spawn or wake pause; that reads as the enemy
+                // arriving late rather than attacking less often.
+                if (EnemyState.IsAppearanceName(state.Name))
+                {
+                    continue;
+                }
+
                 FsmStateAction[] actions = state.Actions;
                 if (actions == null)
                 {

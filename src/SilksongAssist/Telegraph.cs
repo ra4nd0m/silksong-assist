@@ -36,7 +36,10 @@ namespace SilksongAssist
             }
 
             // Clip naming is inconsistent, so the FSM's current state is the fallback.
-            bool anticipation = IsAnticipation(clip.name) || EnemyState.IsAnticipating(go);
+            // Entrance clips (spawn, wake, emerge) lead into attacks but are not
+            // wind-ups. Slowing them just delays the enemy existing.
+            bool appearing = EnemyState.IsAppearanceName(clip.name) || EnemyState.IsAppearing(go);
+            bool anticipation = !appearing && (IsAnticipation(clip.name) || EnemyState.IsAnticipating(go));
 
             if (AssistPlugin.LogEnemyAnimations.Value)
             {
