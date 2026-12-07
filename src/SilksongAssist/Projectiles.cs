@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using HarmonyLib;
 using HutongGames.PlayMaker.Actions;
 using UnityEngine;
@@ -11,6 +12,8 @@ namespace SilksongAssist
     /// </summary>
     internal static class ProjectileSlow
     {
+        internal static readonly HashSet<int> Patched = new HashSet<int>();
+
         internal static void Scale(GameObject go)
         {
             if (!AssistPlugin.EnableProjectileSlow.Value)
@@ -38,6 +41,7 @@ namespace SilksongAssist
             if (body != null)
             {
                 body.linearVelocity *= mult;
+                Patched.Add(body.gameObject.GetInstanceID());
             }
         }
     }
