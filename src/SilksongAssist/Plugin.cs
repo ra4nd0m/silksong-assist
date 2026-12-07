@@ -155,6 +155,7 @@ namespace SilksongAssist
             Verify(typeof(SpawnObjectFromGlobalPool), "OnEnter", 0);
             Verify(typeof(SpawnObjectFromGlobalPoolV2), "OnEnter", 0);
             Verify(typeof(HeroController), "AddSilk", 4);
+            Verify(typeof(HeroController), "DoSilkRegen", 0);
         }
 
         private static void Verify(Type type, string methodName, int parameterCount)

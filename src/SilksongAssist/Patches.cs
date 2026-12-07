@@ -108,6 +108,22 @@ namespace SilksongAssist
         }
     }
 
+    [HarmonyPatch(typeof(HeroController), "DoSilkRegen")]
+    internal static class SilkRegenMarker
+    {
+        internal static bool Active;
+
+        private static void Prefix()
+        {
+            Active = true;
+        }
+
+        private static void Postfix()
+        {
+            Active = false;
+        }
+    }
+
     [HarmonyPatch(typeof(HeroController), "AddSilk", new[]
     {
         typeof(int),
@@ -119,7 +135,10 @@ namespace SilksongAssist
     {
         private static void Prefix(ref int amount, SilkSpool.SilkAddSource source)
         {
-            if (!AssistPlugin.EnableSilkGain.Value || source != SilkSpool.SilkAddSource.Normal || amount <= 0)
+            if (!AssistPlugin.EnableSilkGain.Value
+                || SilkRegenMarker.Active
+                || source != SilkSpool.SilkAddSource.Normal
+                || amount <= 0)
             {
                 return;
             }
