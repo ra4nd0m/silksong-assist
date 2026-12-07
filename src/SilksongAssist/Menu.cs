@@ -29,6 +29,7 @@ namespace SilksongAssist
 
         private bool _codexOpen;
         private bool _fontApplied;
+        private float _styleScale = -1f;
         private List<ToolCodex.Entry> _codex = new List<ToolCodex.Entry>();
         private Vector2 _codexScroll;
         private int _codexSelected;
@@ -135,6 +136,9 @@ namespace SilksongAssist
             _rows.Add(new BoolRow("Game font",
                 "Draw this menu with the game's own Trajan font, read from the installed files.",
                 AssistPlugin.UseGameFont));
+            _rows.Add(new FloatRow("Text size",
+                "Scales all menu text. 1 = the original sizes.",
+                AssistPlugin.FontScale, 0.8f, 1.6f, 0.05f, "x", null));
             _rows.Add(new ActionRow("Tool codex",
                 "Damage, cost and effects for every tool, plus your current nail and crest.",
                 OpenCodex));
@@ -449,7 +453,8 @@ namespace SilksongAssist
             }
 
             bool wantFont = AssistPlugin.UseGameFont.Value && GameFont.Font != null;
-            if (wantFont != _fontApplied)
+            float wantScale = Mathf.Clamp(AssistPlugin.FontScale.Value, 0.8f, 1.6f);
+            if (wantFont != _fontApplied || !Mathf.Approximately(wantScale, _styleScale))
             {
                 _fontApplied = wantFont;
                 _title = null;
@@ -714,30 +719,33 @@ namespace SilksongAssist
                 return;
             }
 
-            _title = new GUIStyle(GUI.skin.label) { fontSize = 28, fontStyle = FontStyle.Bold };
+            float k = Mathf.Clamp(AssistPlugin.FontScale.Value, 0.8f, 1.6f);
+            _styleScale = k;
+
+            _title = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(28f * k), fontStyle = FontStyle.Bold };
             _title.normal.textColor = new Color(0.93f, 0.85f, 0.6f);
 
-            _subtitle = new GUIStyle(GUI.skin.label) { fontSize = 13 };
+            _subtitle = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(13f * k) };
             _subtitle.normal.textColor = new Color(0.7f, 0.7f, 0.7f);
 
-            _section = new GUIStyle(GUI.skin.label) { fontSize = 17, fontStyle = FontStyle.Bold };
+            _section = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(17f * k), fontStyle = FontStyle.Bold };
             _section.normal.textColor = new Color(0.85f, 0.75f, 0.45f);
 
-            _label = new GUIStyle(GUI.skin.label) { fontSize = 15, alignment = TextAnchor.MiddleLeft };
+            _label = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(15f * k), alignment = TextAnchor.MiddleLeft };
             _label.normal.textColor = Color.white;
 
-            _hint = new GUIStyle(GUI.skin.label) { fontSize = 12, wordWrap = true };
+            _hint = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(12f * k), wordWrap = true };
             _hint.normal.textColor = new Color(0.66f, 0.66f, 0.66f);
 
-            _value = new GUIStyle(GUI.skin.label) { fontSize = 17, alignment = TextAnchor.MiddleCenter };
+            _value = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(17f * k), alignment = TextAnchor.MiddleCenter };
             _value.normal.textColor = new Color(0.93f, 0.85f, 0.6f);
 
-            _button = new GUIStyle(GUI.skin.button) { fontSize = 14 };
+            _button = new GUIStyle(GUI.skin.button) { fontSize = Mathf.RoundToInt(14f * k) };
 
-            _toggleOn = new GUIStyle(GUI.skin.button) { fontSize = 14 };
+            _toggleOn = new GUIStyle(GUI.skin.button) { fontSize = Mathf.RoundToInt(14f * k) };
             _toggleOn.normal.textColor = new Color(0.4f, 1f, 0.55f);
 
-            _toggleOff = new GUIStyle(GUI.skin.button) { fontSize = 14 };
+            _toggleOff = new GUIStyle(GUI.skin.button) { fontSize = Mathf.RoundToInt(14f * k) };
             _toggleOff.normal.textColor = new Color(0.85f, 0.4f, 0.4f);
 
             Font font = _fontApplied ? GameFont.Font : null;

@@ -59,6 +59,7 @@ namespace SilksongAssist
         internal static ConfigEntry<float> SlowMoFactor;
         internal static ConfigEntry<string> MenuKeyName;
         internal static ConfigEntry<bool> UseGameFont;
+        internal static ConfigEntry<float> FontScale;
 
         private void Awake()
         {
@@ -196,6 +197,10 @@ namespace SilksongAssist
             UseGameFont = Config.Bind(
                 "Menu", "UseGameFont", true,
                 "Draw the menu with the game's own Trajan font, read from the installed game files.");
+
+            FontScale = Config.Bind(
+                "Menu", "FontScale", 1.15f,
+                "Scales all menu text. 1 = the original sizes.");
 
             new Harmony(PluginGuid).PatchAll(Assembly.GetExecutingAssembly());
             gameObject.AddComponent<AssistBehaviour>();
