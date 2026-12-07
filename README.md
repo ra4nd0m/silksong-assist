@@ -54,11 +54,15 @@ excluded.
 **Slow motion** - a toggled time scale via the game's own `TimeManager`, so
 pause and cutscenes keep working.
 
-**Map overlay** - markers on the full map for mask shards, spool fragments,
-memory lockets and mementos, drawn in the same space as the compass. Placement
+**Map overlay** - markers on the full map for mask shards, spool fragments and
+memory lockets, drawn in the same space as the compass. Placement
 data is extracted from the game's own assets; found-state is read live from the
 save file, so collected and uncollected can be shown separately (map-o-matic
 mode). A legend appears while markers are visible.
+
+Mementos are deliberately not on the map: they are earned (race prizes, gifts,
+quest rewards) rather than found at a fixed place, and the game reuses pickup
+objects across travelling NPC stops, so location markers would lie.
 
 Out of scope on purpose: threat indicators and instant retry (both add more
 moving parts than they remove), and a global enemy speed multiplier (slow motion

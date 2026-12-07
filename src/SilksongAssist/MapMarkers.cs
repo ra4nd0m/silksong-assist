@@ -251,41 +251,10 @@ namespace SilksongAssist
                     $"sorting '{Reference.sortingLayerName}' order {Reference.sortingOrder} scale {Reference.transform.lossyScale}");
             }
 
-            // Some mementos exist as pickup objects in several scenes: the travelling
-            // caravan carries them around, and heart mementos can have display copies.
-            // Only one marker per memento item, preferring the one already collected.
-            Dictionary<string, Placement> mementoChoice = new Dictionary<string, Placement>(StringComparer.Ordinal);
-            for (int i = 0; i < _placements.Count; i++)
-            {
-                Placement placement = _placements[i];
-                if (CategoryKey(placement) != "memento" || !IsTracked(placement))
-                {
-                    continue;
-                }
-
-                string key = placement.Item ?? placement.Id;
-                if (!mementoChoice.TryGetValue(key, out Placement current))
-                {
-                    mementoChoice[key] = placement;
-                }
-                else if (SaveState.IsFound(placement.Scene, placement.Id)
-                         && !SaveState.IsFound(current.Scene, current.Id))
-                {
-                    mementoChoice[key] = placement;
-                }
-            }
-
             for (int i = 0; i < _placements.Count; i++)
             {
                 Placement placement = _placements[i];
                 if (!IsTracked(placement))
-                {
-                    continue;
-                }
-
-                if (CategoryKey(placement) == "memento"
-                    && mementoChoice.TryGetValue(placement.Item ?? placement.Id, out Placement chosen)
-                    && !ReferenceEquals(chosen, placement))
                 {
                     continue;
                 }
@@ -398,9 +367,7 @@ namespace SilksongAssist
             string item = placement.Item ?? string.Empty;
             return item.Contains("Mask Shard")
                 || item.Contains("Spool Fragment")
-                || item.Contains("Crest Socket Unlocker")
-                || placement.Category == "CollectableItemMemento"
-                || item.Contains("Memento");
+                || item.Contains("Crest Socket Unlocker");
         }
 
         private static Color ColourFor(Placement placement)
@@ -469,7 +436,7 @@ namespace SilksongAssist
             }
 
             float s = Mathf.Clamp(AssistPlugin.MapLegendScale.Value, 0.5f, 3f);
-            Rect panel = new Rect(Screen.width - 232f * s, 96f, 208f * s, 116f * s);
+            Rect panel = new Rect(Screen.width - 232f * s, 96f, 208f * s, 96f * s);
             Color previous = GUI.color;
             GUI.color = new Color(0f, 0f, 0f, 0.55f);
             GUI.DrawTexture(panel, Texture2D.whiteTexture);
@@ -482,7 +449,6 @@ namespace SilksongAssist
             Legend(panel, s, 1, "mask_shard", new Color(1f, 0.42f, 0.42f), "Mask Shard");
             Legend(panel, s, 2, "spool_fragment", new Color(0.55f, 0.8f, 1f), "Spool Fragment");
             Legend(panel, s, 3, "memory_locket", new Color(1f, 0.86f, 0.4f), "Memory Locket");
-            Legend(panel, s, 4, "memento", new Color(0.82f, 0.62f, 1f), "Memento");
         }
 
         private void Legend(Rect panel, float s, int row, string key, Color colour, string text)
