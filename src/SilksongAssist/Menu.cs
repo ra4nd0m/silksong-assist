@@ -476,18 +476,17 @@ namespace SilksongAssist
             GUI.depth = -1000;
 
             Color previous = GUI.color;
-            GUI.color = new Color(0f, 0f, 0f, 0.75f);
+            GUI.color = new Color(0f, 0f, 0f, 0.88f);
             GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
 
             float width = Mathf.Min(900f, Screen.width - 80f);
             float height = Mathf.Min(720f, Screen.height - 80f);
             Rect panel = new Rect((Screen.width - width) * 0.5f, (Screen.height - height) * 0.5f, width, height);
 
-            GUI.color = new Color(0.04f, 0.05f, 0.06f, 0.97f);
+            GUI.color = new Color(0f, 0f, 0f, 0.55f);
             GUI.DrawTexture(panel, Texture2D.whiteTexture);
-            GUI.color = new Color(0.87f, 0.77f, 0.45f, 0.5f);
-            GUI.DrawTexture(new Rect(panel.x, panel.y, panel.width, 2f), Texture2D.whiteTexture);
             GUI.color = previous;
+            DrawFrame(panel, _styleScale <= 0f ? 1f : _styleScale);
 
             if (_codexOpen)
             {
@@ -549,6 +548,65 @@ namespace SilksongAssist
 
             // The legend sits outside the scroll area so it cannot be scrolled off.
             DrawFooter(panel, footerHeight, footerLine);
+        }
+
+        private static void DrawLine(Rect rect, Color colour)
+        {
+            Color previous = GUI.color;
+            GUI.color = colour;
+            GUI.DrawTexture(rect, Texture2D.whiteTexture);
+            GUI.color = previous;
+        }
+
+        /// <summary>Hairline border with heavier corner brackets, echoing the game's frames.</summary>
+        private static void DrawFrame(Rect panel, float k)
+        {
+            Color faint = new Color(1f, 1f, 1f, 0.28f);
+            DrawLine(new Rect(panel.x, panel.y, panel.width, 1f), faint);
+            DrawLine(new Rect(panel.x, panel.yMax - 1f, panel.width, 1f), faint);
+            DrawLine(new Rect(panel.x, panel.y, 1f, panel.height), faint);
+            DrawLine(new Rect(panel.xMax - 1f, panel.y, 1f, panel.height), faint);
+
+            Color bright = new Color(1f, 1f, 1f, 0.75f);
+            float length = 30f * k;
+            float thickness = 2f * k;
+            DrawLine(new Rect(panel.x, panel.y, length, thickness), bright);
+            DrawLine(new Rect(panel.x, panel.y, thickness, length), bright);
+            DrawLine(new Rect(panel.xMax - length, panel.y, length, thickness), bright);
+            DrawLine(new Rect(panel.xMax - thickness, panel.y, thickness, length), bright);
+            DrawLine(new Rect(panel.x, panel.yMax - thickness, length, thickness), bright);
+            DrawLine(new Rect(panel.x, panel.yMax - length, thickness, length), bright);
+            DrawLine(new Rect(panel.xMax - length, panel.yMax - thickness, length, thickness), bright);
+            DrawLine(new Rect(panel.xMax - thickness, panel.yMax - length, thickness, length), bright);
+        }
+
+        private static void DrawDiamond(float centreX, float centreY, float size)
+        {
+            Matrix4x4 previous = GUI.matrix;
+            GUIUtility.RotateAroundPivot(45f, new Vector2(centreX, centreY));
+            Color colour = GUI.color;
+            GUI.color = new Color(0.95f, 0.95f, 0.95f, 0.9f);
+            GUI.DrawTexture(new Rect(centreX - size * 0.5f, centreY - size * 0.5f, size, size), Texture2D.whiteTexture);
+            GUI.color = colour;
+            GUI.matrix = previous;
+        }
+
+        /// <summary>Dark plate with a hairline border, in place of Unity's rounded button.</summary>
+        private static bool LineButton(Rect rect, string text, GUIStyle style)
+        {
+            Color previous = GUI.color;
+            GUI.color = new Color(0f, 0f, 0f, 0.55f);
+            GUI.DrawTexture(rect, Texture2D.whiteTexture);
+            GUI.color = previous;
+
+            Color edge = new Color(1f, 1f, 1f, 0.35f);
+            DrawLine(new Rect(rect.x, rect.y, rect.width, 1f), edge);
+            DrawLine(new Rect(rect.x, rect.yMax - 1f, rect.width, 1f), edge);
+            DrawLine(new Rect(rect.x, rect.y, 1f, rect.height), edge);
+            DrawLine(new Rect(rect.xMax - 1f, rect.y, 1f, rect.height), edge);
+
+            GUI.Label(new Rect(rect.x, rect.y, rect.width, rect.height), text, style);
+            return GUI.Button(rect, GUIContent.none, GUIStyle.none);
         }
 
         private void DrawFooter(Rect panel, float footerHeight, float lineHeight)
@@ -815,14 +873,18 @@ namespace SilksongAssist
                 return;
             }
 
-            Color previous = GUI.color;
-            GUI.color = selected ? new Color(0.87f, 0.77f, 0.45f, 0.20f) : new Color(1f, 1f, 1f, 0.045f);
-            GUI.DrawTexture(rect, Texture2D.whiteTexture);
-            GUI.color = previous;
+            float k = _styleScale <= 0f ? 1f : _styleScale;
+
+            if (selected)
+            {
+                Color highlighted = GUI.color;
+                GUI.color = new Color(1f, 1f, 1f, 0.10f);
+                GUI.DrawTexture(rect, Texture2D.whiteTexture);
+                GUI.color = highlighted;
+            }
 
             // Everything inside a row follows the text scale, otherwise bigger
             // type runs into the row below it.
-            float k = _styleScale <= 0f ? 1f : _styleScale;
             float ctrlH = 32f * k;
             float ctrlY = rect.y + (rect.height - ctrlH) * 0.5f;
             float textWidth = contentWidth - 350f * k;
@@ -845,8 +907,17 @@ namespace SilksongAssist
 
             float labelY = rect.y + 6f * k;
             float hintY = labelY + 24f * k;
-            GUI.Label(new Rect(textX, labelY, textWidth, 24f * k),
-                (selected ? "> " : string.Empty) + _rows[index].Name, _label);
+            string name = _rows[index].Name;
+            GUI.Label(new Rect(textX, labelY, textWidth, 24f * k), name, _label);
+
+            if (selected)
+            {
+                float nameWidth = _label.CalcSize(new GUIContent(name)).x;
+                float centreY = labelY + 12f * k;
+                DrawDiamond(textX - 10f * k, centreY, 7f * k);
+                DrawDiamond(textX + nameWidth + 10f * k, centreY, 7f * k);
+            }
+
             GUI.Label(new Rect(textX, hintY, textWidth, Mathf.Max(16f, rect.height - (hintY - rect.y) - 4f * k)),
                 _rows[index].Description, _hint);
 
@@ -854,7 +925,7 @@ namespace SilksongAssist
             float resetW = 58f * k;
             float resetX = controlsRight - resetW;
 
-            if (!(_rows[index] is ActionRow) && GUI.Button(new Rect(resetX, ctrlY, resetW, ctrlH), "reset", _button))
+            if (!(_rows[index] is ActionRow) && LineButton(new Rect(resetX, ctrlY, resetW, ctrlH), "reset", _button))
             {
                 _selected = index;
                 _rows[index].Reset();
@@ -869,7 +940,7 @@ namespace SilksongAssist
                     float valueX = plusX - valueW;
                     float minusX = valueX - plusW - 4f * k;
 
-                    if (GUI.Button(new Rect(minusX, ctrlY, plusW, ctrlH), "-", _button))
+                    if (LineButton(new Rect(minusX, ctrlY, plusW, ctrlH), "-", _button))
                     {
                         _selected = index;
                         floatRow.Adjust(-1);
@@ -877,7 +948,7 @@ namespace SilksongAssist
 
                     GUI.Label(new Rect(valueX, ctrlY, valueW, ctrlH), floatRow.Display, _value);
 
-                    if (GUI.Button(new Rect(plusX, ctrlY, plusW, ctrlH), "+", _button))
+                    if (LineButton(new Rect(plusX, ctrlY, plusW, ctrlH), "+", _button))
                     {
                         _selected = index;
                         floatRow.Adjust(1);
@@ -886,7 +957,7 @@ namespace SilksongAssist
 
                 case BoolRow boolRow:
                     GUIStyle toggle = boolRow.Value ? _toggleOn : _toggleOff;
-                    if (GUI.Button(new Rect(resetX - 112f * k - 8f * k, ctrlY, 112f * k, ctrlH), boolRow.Value ? "On" : "Off", toggle))
+                    if (LineButton(new Rect(resetX - 112f * k - 8f * k, ctrlY, 112f * k, ctrlH), boolRow.Value ? "On" : "Off", toggle))
                     {
                         _selected = index;
                         boolRow.Activate();
@@ -894,7 +965,7 @@ namespace SilksongAssist
                     break;
 
                 case ActionRow actionRow:
-                    if (GUI.Button(new Rect(resetX - 112f * k - 8f * k, ctrlY, 112f * k, ctrlH), "open", _button))
+                    if (LineButton(new Rect(resetX - 112f * k - 8f * k, ctrlY, 112f * k, ctrlH), "open", _button))
                     {
                         _selected = index;
                         actionRow.Activate();
@@ -926,13 +997,13 @@ namespace SilksongAssist
             _sectionHeight = SectionHeight * k;
 
             _title = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(28f * k), fontStyle = FontStyle.Bold };
-            _title.normal.textColor = new Color(0.93f, 0.85f, 0.6f);
+            _title.normal.textColor = new Color(0.95f, 0.95f, 0.95f);
 
             _subtitle = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(13f * k) };
             _subtitle.normal.textColor = new Color(0.7f, 0.7f, 0.7f);
 
             _section = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(17f * k), fontStyle = FontStyle.Bold };
-            _section.normal.textColor = new Color(0.85f, 0.75f, 0.45f);
+            _section.normal.textColor = new Color(0.92f, 0.92f, 0.92f);
 
             _label = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(15f * k), alignment = TextAnchor.MiddleLeft };
             _label.normal.textColor = Color.white;
@@ -943,7 +1014,7 @@ namespace SilksongAssist
             _footerText = new GUIStyle(_hint) { wordWrap = false };
 
             _value = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(17f * k), alignment = TextAnchor.MiddleCenter };
-            _value.normal.textColor = new Color(0.93f, 0.85f, 0.6f);
+            _value.normal.textColor = new Color(0.95f, 0.95f, 0.95f);
 
             _button = new GUIStyle(GUI.skin.button) { fontSize = Mathf.RoundToInt(14f * k) };
 
