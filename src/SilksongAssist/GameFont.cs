@@ -12,7 +12,15 @@ namespace SilksongAssist
     /// </summary>
     internal static class GameFont
     {
-        private static readonly string[] Candidates = { "TrajanPro-Bold", "TrajanPro-Regular", "Perpetua" };
+        private static readonly string[] Candidates =
+        {
+            "TrajanPro-Bold.otf",
+            "TrajanPro-Regular.otf",
+            "Perpetua.ttf",
+            "TrajanPro-Bold",
+            "TrajanPro-Regular",
+            "Perpetua",
+        };
 
         private static Font _font;
         private static bool _tried;
