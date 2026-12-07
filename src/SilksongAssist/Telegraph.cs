@@ -37,16 +37,29 @@ namespace SilksongAssist
 
             // Clip naming is inconsistent, so the FSM's current state is the fallback.
             bool anticipation = IsAnticipation(clip.name) || EnemyState.IsAnticipating(go);
-            float speed = AssistPlugin.EnableTelegraph.Value
-                ? Mathf.Clamp(AssistPlugin.TelegraphSpeed.Value, 0.2f, 1f)
-                : 1f;
 
             if (AssistPlugin.LogEnemyAnimations.Value)
             {
                 LogClip(clip.name, go, anticipation);
             }
 
-            if (!anticipation || speed >= 1f)
+            bool attacking = false;
+            float speed;
+            if (anticipation)
+            {
+                speed = AssistPlugin.EnableTelegraph.Value
+                    ? Mathf.Clamp(AssistPlugin.TelegraphSpeed.Value, 0.2f, 1f)
+                    : 1f;
+            }
+            else
+            {
+                attacking = EnemyState.IsAttacking(go);
+                speed = attacking && AssistPlugin.EnableAttackAnim.Value
+                    ? Mathf.Clamp(AssistPlugin.AttackAnimSpeed.Value, 0.3f, 1f)
+                    : 1f;
+            }
+
+            if (speed >= 1f)
             {
                 return;
             }
@@ -63,7 +76,9 @@ namespace SilksongAssist
             float minimum = Mathf.Max(0f, AssistPlugin.MinTelegraphSeconds.Value);
             float remaining = frames / fps - start;
 
-            if (remaining < minimum)
+            // The floor only exists to guarantee reaction time on a wind-up. An
+            // attack swing has already started, so it just plays slower.
+            if (anticipation && !attacking && remaining < minimum)
             {
                 fps = frames / (start + minimum);
             }

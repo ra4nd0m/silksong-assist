@@ -34,6 +34,10 @@ namespace SilksongAssist
         internal static ConfigEntry<bool> EnableRecoveryDelay;
         internal static ConfigEntry<bool> EnableTelegraph;
         internal static ConfigEntry<bool> EnableProjectileSlow;
+        internal static ConfigEntry<float> ProjectileDensity;
+        internal static ConfigEntry<bool> EnableProjectileDensity;
+        internal static ConfigEntry<float> AttackAnimSpeed;
+        internal static ConfigEntry<bool> EnableAttackAnim;
         internal static ConfigEntry<string> SlowMoKeyName;
         internal static ConfigEntry<float> SlowMoFactor;
         internal static ConfigEntry<string> MenuKeyName;
@@ -96,6 +100,18 @@ namespace SilksongAssist
             EnableProjectileSlow = Config.Bind("Combat", "ProjectileSlowEnabled", true,
                 "Master switch for projectile slowdown. Keeps the value when switched off.");
 
+            ProjectileDensity = Config.Bind("Combat", "ProjectileDensity", 1f,
+                "Share of enemy projectile spawns that actually happen. 1 = all of them, 0.6 = 60%.");
+
+            EnableProjectileDensity = Config.Bind("Combat", "ProjectileDensityEnabled", true,
+                "Master switch for projectile density. Keeps the value when switched off.");
+
+            AttackAnimSpeed = Config.Bind("Combat", "EnemyAttackAnimSpeed", 1f,
+                "Playback speed of the attack animations themselves, for enemies whose wind-up is baked into the swing. 1 = vanilla.");
+
+            EnableAttackAnim = Config.Bind("Combat", "EnemyAttackAnimEnabled", true,
+                "Master switch for attack animation speed. Keeps the value when switched off.");
+
             SlowMoKeyName = Config.Bind(
                 "SlowMo", "Hotkey", "F9",
                 "Key that toggles slow motion. Any UnityEngine.KeyCode name, e.g. F9, LeftAlt, CapsLock.");
@@ -130,6 +146,8 @@ namespace SilksongAssist
             Verify(typeof(SetVelocity2d), "DoSetVelocity", 0);
             Verify(typeof(SetVelocityByScale), "DoSetVelocity", 0);
             Verify(typeof(ProjectileVelocityManager), "UpdateVelocity", 0);
+            Verify(typeof(SpawnObjectFromGlobalPool), "OnEnter", 0);
+            Verify(typeof(SpawnObjectFromGlobalPoolV2), "OnEnter", 0);
         }
 
         private static void Verify(Type type, string methodName, int parameterCount)

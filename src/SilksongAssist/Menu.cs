@@ -72,6 +72,12 @@ namespace SilksongAssist
             _rows.Add(new FloatRow("Projectile speed",
                 "Speed of enemy projectiles and thrown attacks. 0.5 = half speed.",
                 AssistPlugin.ProjectileSpeed, 0.2f, 1f, 0.05f, "x", AssistPlugin.EnableProjectileSlow));
+            _rows.Add(new FloatRow("Projectile density",
+                "Share of enemy projectiles that spawn at all. 1 = every shot, 0.6 = six in ten.",
+                AssistPlugin.ProjectileDensity, 0.2f, 1f, 0.05f, string.Empty, AssistPlugin.EnableProjectileDensity));
+            _rows.Add(new FloatRow("Enemy attack speed",
+                "Slows the swing itself, for enemies whose wind-up is baked into the attack. 1 = vanilla.",
+                AssistPlugin.AttackAnimSpeed, 0.3f, 1f, 0.05f, "x", AssistPlugin.EnableAttackAnim));
             _rows.Add(new FloatRow("Slow-mo speed", "Time scale while slow motion is on. Toggle it with L3 in game.",
                 AssistPlugin.SlowMoFactor, 0.1f, 1f, 0.05f, "x", null));
             _rows.Add(new BoolRow("Log enemy animations",
@@ -79,8 +85,8 @@ namespace SilksongAssist
                 AssistPlugin.LogEnemyAnimations));
         }
 
-        private const int SlowMoRow = 8;
-        private const int DebugRow = 9;
+        private const int SlowMoRow = 10;
+        private const int DebugRow = 11;
 
         private void Update()
         {
