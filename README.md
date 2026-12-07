@@ -144,6 +144,20 @@ python tools/save_state.py --save "<save path>" --out state.json
 `tools/dump_enemies.py` produces a catalogue of every enemy, hazard and
 projectile with its components and full FSM graph.
 
+### Icon extractor
+
+The map overlay draws the game's own item icons, but no Team Cherry art is
+redistributed: `MapIconExtractor.exe` reads the sprites out of the player's own
+install and writes them to `<game>/BepInEx/plugins/icons`.
+
+```
+MapIconExtractor.exe                            # finds the Steam install
+MapIconExtractor.exe --game "D:\...\Silksong"   # explicit install
+```
+
+Build it from `tools/extract_map_icons.py` with `tools/build_extractor.ps1`.
+Without the icons the overlay falls back to coloured dots, so the mod still works.
+
 ## Build
 
 ```

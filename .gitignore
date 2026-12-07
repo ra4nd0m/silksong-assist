@@ -4,3 +4,7 @@ obj/
 *.suo
 .vs/
 tools/scan-report.json
+dist/
+build/
+__pycache__/
+*.pyc
