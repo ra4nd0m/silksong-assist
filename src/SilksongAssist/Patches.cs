@@ -9,13 +9,15 @@ namespace SilksongAssist
     {
         private static bool Prefix(GameObject go, ref int damageAmount, HazardType hazardType)
         {
-            // Body contact: the damaging object belongs to an enemy that can also be hit back.
-            if (AssistPlugin.ImmuneToContact.Value
-                && hazardType == HazardType.ENEMY
-                && go != null
-                && go.GetComponentInParent<HealthManager>() != null)
+            // Body contact only: same collider the enemy wanders around with. If the
+            // enemy is mid-swing, its hitbox lives on that same body and must still hurt.
+            if (AssistPlugin.ImmuneToContact.Value && hazardType == HazardType.ENEMY && go != null)
             {
-                return false;
+                HealthManager enemy = go.GetComponentInParent<HealthManager>();
+                if (enemy != null && !EnemyState.IsAttacking(enemy.gameObject))
+                {
+                    return false;
+                }
             }
 
             if (!AssistPlugin.AffectsPlatformingHazards.Value && IsPlatformingHazard(hazardType))

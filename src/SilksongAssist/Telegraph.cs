@@ -23,13 +23,15 @@ namespace SilksongAssist
             }
 
             float speed = Mathf.Clamp(AssistPlugin.TelegraphSpeed.Value, 0.2f, 1f);
-            if (speed >= 1f || !IsAnticipation(clip.name))
+            GameObject go = __instance.gameObject;
+
+            if (speed >= 1f || go == null || go.GetComponentInParent<HealthManager>() == null || go.GetComponentInParent<HeroController>() != null)
             {
                 return;
             }
 
-            GameObject go = __instance.gameObject;
-            if (go.GetComponentInParent<HealthManager>() == null || go.GetComponentInParent<HeroController>() != null)
+            // Clip naming is inconsistent, so the FSM's current state is the fallback.
+            if (!IsAnticipation(clip.name) && !EnemyState.IsAnticipating(go))
             {
                 return;
             }

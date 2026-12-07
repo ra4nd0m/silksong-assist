@@ -9,13 +9,22 @@ namespace SilksongAssist
 {
     internal class AssistMenu : MonoBehaviour
     {
+        private const float RowHeight = 64f;
+        private const float SectionHeight = 36f;
+        private const float ContentWidth = 800f;
+
         private bool _open;
         private TimeManager.TimeControlInstance _freeze;
         private Vector2 _scroll;
         private int _selected;
         private readonly List<Row> _rows = new List<Row>();
+        private readonly Rect[] _rowRects = new Rect[16];
         private KeyCode _menuKey = KeyCode.F8;
         private float _navRepeat;
+        private float _viewport = 400f;
+        private float _contentHeight;
+        private bool _comboWasHeld;
+        private bool _loggedStartup;
 
         internal static bool OpenForPatches { get; private set; }
         internal static bool ComboHeld { get; private set; }
@@ -29,10 +38,6 @@ namespace SilksongAssist
         private GUIStyle _button;
         private GUIStyle _toggleOn;
         private GUIStyle _toggleOff;
-        private GUIStyle _row;
-        private GUIStyle _rowSelected;
-        private Texture2D _rowTex;
-        private Texture2D _rowSelectedTex;
 
         private void Awake()
         {
@@ -45,14 +50,14 @@ namespace SilksongAssist
         {
             _rows.Clear();
             _rows.Add(new BoolRow("Ignore body contact",
-                "Bumping into an enemy does nothing. Separate attacks still connect.",
+                "Bumping into an idle enemy does nothing. Attacks still connect.",
                 AssistPlugin.ImmuneToContact));
-            _rows.Add(new FloatRow("Incoming damage", "Scales what enemy attacks do to you. 1 = vanilla, 0 = attacks do nothing.",
+            _rows.Add(new FloatRow("Incoming damage", "Scales what enemy attacks do to you. 1 = vanilla, 0 = nothing.",
                 AssistPlugin.DamageTakenMultiplier, 0f, 1f, 0.05f, ""));
             _rows.Add(new BoolRow("Also scale platforming hazards",
                 "Applies the damage scale to spikes, acid, lava, steam and the like.",
                 AssistPlugin.AffectsPlatformingHazards));
-            _rows.Add(new FloatRow("Invincibility after a hit", "The main forgiveness knob: how long you stay safe after taking damage.",
+            _rows.Add(new FloatRow("Invincibility after a hit", "How long you stay safe after taking damage.",
                 AssistPlugin.InvulnerabilityMultiplier, 1f, 5f, 0.25f, "x"));
             _rows.Add(new FloatRow("Your damage to enemies", "Raise it to clear crowded waves faster.",
                 AssistPlugin.EnemyDamageMultiplier, 0.5f, 5f, 0.25f, "x"));
@@ -60,38 +65,40 @@ namespace SilksongAssist
                 "Stretches enemy recovery pauses, so they attack less often. 1 = vanilla.",
                 AssistPlugin.RecoveryDelayMultiplier, 1f, 3f, 0.1f, "x"));
             _rows.Add(new FloatRow("Enemy wind-up speed",
-                "Playback speed of anticipation animations. 0.5 = twice as long to react. 1 = vanilla.",
+                "Playback speed of anticipation animations. 0.5 = twice as long to react.",
                 AssistPlugin.TelegraphSpeed, 0.2f, 1f, 0.05f, "x"));
-            _rows.Add(new FloatRow("Slow-mo speed", "Time scale while slow motion is on. 0.5 = half speed. Toggle it with L3 in game.",
+            _rows.Add(new FloatRow("Projectile speed",
+                "Speed of enemy projectiles and thrown attacks. 0.5 = half speed.",
+                AssistPlugin.ProjectileSpeed, 0.2f, 1f, 0.05f, "x"));
+            _rows.Add(new FloatRow("Slow-mo speed", "Time scale while slow motion is on. Toggle it with L3 in game.",
                 AssistPlugin.SlowMoFactor, 0.1f, 1f, 0.05f, "x"));
         }
+
+        private const int SlowMoRow = 8;
 
         private void Update()
         {
             if (Input.GetKeyDown(_menuKey))
             {
-                if (_open)
-                {
-                    Close();
-                }
-                else
-                {
-                    Open();
-                }
+                Toggle();
             }
 
             ComboHeld = Gamepad.MenuComboHeld;
 
+            if (!_loggedStartup && InputHandler.Instance != null && InputHandler.Instance.inputActions != null)
+            {
+                _loggedStartup = true;
+                InputHandler handler = InputHandler.Instance;
+                InputDevice device = InputManager.ActiveDevice;
+                AssistPlugin.Log.LogInfo(
+                    $"Combo check: device={device?.Name} pause={handler.inputActions.Pause.IsPressed} "
+                    + $"inventory={handler.inputActions.OpenInventory.IsPressed} "
+                    + $"start={Gamepad.Held(InputControlType.Start)} back={Gamepad.Held(InputControlType.Back)} select={Gamepad.Held(InputControlType.Select)}");
+            }
+
             if (ComboHeld && !_comboWasHeld)
             {
-                if (_open)
-                {
-                    Close();
-                }
-                else
-                {
-                    Open();
-                }
+                Toggle();
             }
 
             _comboWasHeld = ComboHeld;
@@ -102,7 +109,17 @@ namespace SilksongAssist
             }
         }
 
-        private bool _comboWasHeld;
+        private void Toggle()
+        {
+            if (_open)
+            {
+                Close();
+            }
+            else
+            {
+                Open();
+            }
+        }
 
         private void Navigate()
         {
@@ -117,8 +134,8 @@ namespace SilksongAssist
                 if (vertical != 0)
                 {
                     _selected = (_selected + vertical + _rows.Count) % _rows.Count;
-                    _scroll = Vector2.zero;
                     _navRepeat = 0.18f;
+                    ScrollToSelection();
                 }
                 else if (horizontal != 0)
                 {
@@ -197,12 +214,29 @@ namespace SilksongAssist
 
         private void Open()
         {
+            // Start+Select can land a frame apart, which opens the inventory first.
+            if (PlayerData.instance != null && PlayerData.instance.isInventoryOpen)
+            {
+                FSMUtility.SendEventToGlobalGameObject("Inventory", "INVENTORY CANCEL");
+            }
+
             _open = true;
             OpenForPatches = true;
+            SetGameInputEnabled(false);
             _freeze = TimeManager.CreateTimeControl(0f);
             Cursor.visible = true;
             Cursor.lockState = CursorLockMode.None;
+            ScrollToSelection();
             AssistPlugin.Log.LogInfo("Menu opened");
+        }
+
+        private static void SetGameInputEnabled(bool enabled)
+        {
+            InputHandler handler = InputHandler.Instance;
+            if (handler != null && handler.inputActions != null)
+            {
+                handler.inputActions.Enabled = enabled;
+            }
         }
 
         private void Close()
@@ -214,6 +248,7 @@ namespace SilksongAssist
 
             _open = false;
             OpenForPatches = false;
+            SetGameInputEnabled(true);
             if (_freeze != null)
             {
                 _freeze.Release();
@@ -221,6 +256,32 @@ namespace SilksongAssist
             }
 
             AssistPlugin.Log.LogInfo("Menu closed");
+        }
+
+        private void ScrollToSelection()
+        {
+            if (_selected < 0 || _selected >= _rowRects.Length)
+            {
+                return;
+            }
+
+            Rect row = _rowRects[_selected];
+            if (row.height <= 0f)
+            {
+                return;
+            }
+
+            const float margin = 10f;
+            if (row.y < _scroll.y)
+            {
+                _scroll.y = Mathf.Max(0f, row.y - margin);
+            }
+            else if (row.y + row.height > _scroll.y + _viewport)
+            {
+                _scroll.y = row.y + row.height - _viewport + margin;
+            }
+
+            _scroll.y = Mathf.Clamp(_scroll.y, 0f, Mathf.Max(0f, _contentHeight - _viewport));
         }
 
         private void OnGUI()
@@ -241,7 +302,7 @@ namespace SilksongAssist
             GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
 
             float width = Mathf.Min(900f, Screen.width - 80f);
-            float height = Mathf.Min(700f, Screen.height - 80f);
+            float height = Mathf.Min(720f, Screen.height - 80f);
             Rect panel = new Rect((Screen.width - width) * 0.5f, (Screen.height - height) * 0.5f, width, height);
 
             GUI.color = new Color(0.04f, 0.05f, 0.06f, 0.97f);
@@ -250,83 +311,116 @@ namespace SilksongAssist
             GUI.DrawTexture(new Rect(panel.x, panel.y, panel.width, 2f), Texture2D.whiteTexture);
             GUI.color = previous;
 
-            GUILayout.BeginArea(new Rect(panel.x + 28f, panel.y + 20f, panel.width - 56f, panel.height - 40f));
-            GUILayout.Label("Silksong Assist", _title);
-            GUILayout.Label("The game is frozen while this is open. Changes apply immediately.", _subtitle);
-            GUILayout.Space(8f);
+            GUI.Label(new Rect(panel.x + 28f, panel.y + 14f, panel.width - 56f, 40f), "Silksong Assist", _title);
+            GUI.Label(new Rect(panel.x + 30f, panel.y + 54f, panel.width - 60f, 24f),
+                "The game is frozen while this is open. Changes apply immediately.", _subtitle);
 
-            _scroll = GUILayout.BeginScrollView(_scroll);
+            Rect view = new Rect(panel.x + 20f, panel.y + 88f, panel.width - 40f, panel.height - 108f);
+            _viewport = view.height;
 
-            Section("Combat");
-            for (int i = 0; i < 7; i++)
+            if (Event.current.type == EventType.ScrollWheel)
             {
-                DrawRow(i);
+                _scroll.y += Event.current.delta.y * 22f;
+                Event.current.Use();
             }
 
-            Section("Slow motion");
-            DrawRow(7);
+            _contentHeight = ComputeContentHeight();
+            _scroll.y = Mathf.Clamp(_scroll.y, 0f, Mathf.Max(0f, _contentHeight - _viewport));
 
-            GUILayout.Space(12f);
-            GUILayout.Label("D-pad or left stick: move   Left/Right: adjust   A: toggle   B: close   L3: slow-mo   F8: menu", _hint);
+            GUI.BeginGroup(view);
+            GUI.BeginGroup(new Rect(0f, -_scroll.y, view.width, _contentHeight));
 
-            GUILayout.EndScrollView();
-            GUILayout.EndArea();
+            float y = 0f;
+            for (int i = 0; i < _rows.Count; i++)
+            {
+                if (i == 0)
+                {
+                    GUI.Label(new Rect(4f, y, view.width - 8f, SectionHeight), "Combat", _section);
+                    y += SectionHeight;
+                }
+                else if (i == SlowMoRow)
+                {
+                    GUI.Label(new Rect(4f, y, view.width - 8f, SectionHeight), "Slow motion", _section);
+                    y += SectionHeight;
+                }
+
+                DrawRow(i, new Rect(4f, y, view.width - 8f, RowHeight), view.width - 16f);
+                y += RowHeight;
+            }
+
+            GUI.Label(new Rect(8f, y + 4f, view.width - 16f, 40f),
+                "D-pad or left stick: move   Left/Right: adjust   A: toggle   B: close   L3: slow-mo   F8: menu", _hint);
+
+            GUI.EndGroup();
+            GUI.EndGroup();
         }
 
-        private void Section(string text)
+        private float ComputeContentHeight()
         {
-            GUILayout.Space(6f);
-            GUILayout.Label(text, _section);
+            float height = _rows.Count * RowHeight + SectionHeight * 2f + 44f;
+            return height;
         }
 
-        private void DrawRow(int index)
+        private void DrawRow(int index, Rect rect, float contentWidth)
         {
             bool selected = index == _selected;
-            GUILayout.BeginVertical(selected ? _rowSelected : _row);
-            GUILayout.BeginHorizontal();
+            _rowRects[index] = rect;
 
-            GUILayout.BeginVertical(GUILayout.Width(520f));
-            GUILayout.Label((selected ? "> " : "   ") + _rows[index].Name, _label);
-            GUILayout.Label(_rows[index].Description, _hint);
-            GUILayout.EndVertical();
-
-            GUILayout.FlexibleSpace();
-
-            if (_rows[index] is FloatRow floatRow)
+            if (rect.y + rect.height < _scroll.y || rect.y > _scroll.y + _viewport)
             {
-                if (GUILayout.Button("-", _button, GUILayout.Width(40f), GUILayout.Height(34f)))
-                {
-                    _selected = index;
-                    floatRow.Adjust(-1);
-                }
-
-                GUILayout.Label(floatRow.Display, _value, GUILayout.Width(78f), GUILayout.Height(34f));
-
-                if (GUILayout.Button("+", _button, GUILayout.Width(40f), GUILayout.Height(34f)))
-                {
-                    _selected = index;
-                    floatRow.Adjust(1);
-                }
-            }
-            else if (_rows[index] is BoolRow boolRow)
-            {
-                GUIStyle style = boolRow.Value ? _toggleOn : _toggleOff;
-                if (GUILayout.Button(boolRow.Value ? "On" : "Off", style, GUILayout.Width(96f), GUILayout.Height(34f)))
-                {
-                    _selected = index;
-                    boolRow.Activate();
-                }
+                return;
             }
 
-            if (GUILayout.Button("reset", _button, GUILayout.Width(58f), GUILayout.Height(34f)))
+            Color previous = GUI.color;
+            GUI.color = selected ? new Color(0.87f, 0.77f, 0.45f, 0.20f) : new Color(1f, 1f, 1f, 0.045f);
+            GUI.DrawTexture(rect, Texture2D.whiteTexture);
+            GUI.color = previous;
+
+            float textWidth = contentWidth - 320f;
+            GUI.Label(new Rect(rect.x + 12f, rect.y + 8f, textWidth, 22f),
+                (selected ? "> " : "   ") + _rows[index].Name, _label);
+            GUI.Label(new Rect(rect.x + 12f, rect.y + 30f, textWidth, 32f), _rows[index].Description, _hint);
+
+            float controlsRight = rect.x + contentWidth - 8f;
+            float resetX = controlsRight - 58f;
+            float plusX = resetX - 44f;
+            float valueX = plusX - 76f;
+            float minusX = valueX - 44f;
+
+            GUIStyle resetStyle = _button;
+            if (GUI.Button(new Rect(resetX, rect.y + 16f, 58f, 32f), "reset", resetStyle))
             {
                 _selected = index;
                 _rows[index].Reset();
             }
 
-            GUILayout.EndHorizontal();
-            GUILayout.EndVertical();
-            GUILayout.Space(4f);
+            switch (_rows[index])
+            {
+                case FloatRow floatRow:
+                    if (GUI.Button(new Rect(minusX, rect.y + 16f, 40f, 32f), "-", _button))
+                    {
+                        _selected = index;
+                        floatRow.Adjust(-1);
+                    }
+
+                    GUI.Label(new Rect(valueX, rect.y + 16f, 72f, 32f), floatRow.Display, _value);
+
+                    if (GUI.Button(new Rect(plusX, rect.y + 16f, 40f, 32f), "+", _button))
+                    {
+                        _selected = index;
+                        floatRow.Adjust(1);
+                    }
+                    break;
+
+                case BoolRow boolRow:
+                    GUIStyle toggle = boolRow.Value ? _toggleOn : _toggleOff;
+                    if (GUI.Button(new Rect(plusX, rect.y + 16f, 96f, 32f), boolRow.Value ? "On" : "Off", toggle))
+                    {
+                        _selected = index;
+                        boolRow.Activate();
+                    }
+                    break;
+            }
         }
 
         private static KeyCode ParseKey(string name)
@@ -346,19 +440,16 @@ namespace SilksongAssist
                 return;
             }
 
-            _rowTex = Solid(new Color(1f, 1f, 1f, 0.045f));
-            _rowSelectedTex = Solid(new Color(0.87f, 0.77f, 0.45f, 0.18f));
-
-            _title = new GUIStyle(GUI.skin.label) { fontSize = 30, fontStyle = FontStyle.Bold };
+            _title = new GUIStyle(GUI.skin.label) { fontSize = 28, fontStyle = FontStyle.Bold };
             _title.normal.textColor = new Color(0.93f, 0.85f, 0.6f);
 
             _subtitle = new GUIStyle(GUI.skin.label) { fontSize = 13 };
             _subtitle.normal.textColor = new Color(0.7f, 0.7f, 0.7f);
 
-            _section = new GUIStyle(GUI.skin.label) { fontSize = 18, fontStyle = FontStyle.Bold };
+            _section = new GUIStyle(GUI.skin.label) { fontSize = 17, fontStyle = FontStyle.Bold };
             _section.normal.textColor = new Color(0.85f, 0.75f, 0.45f);
 
-            _label = new GUIStyle(GUI.skin.label) { fontSize = 15 };
+            _label = new GUIStyle(GUI.skin.label) { fontSize = 15, alignment = TextAnchor.MiddleLeft };
             _label.normal.textColor = Color.white;
 
             _hint = new GUIStyle(GUI.skin.label) { fontSize = 12, wordWrap = true };
@@ -374,12 +465,6 @@ namespace SilksongAssist
 
             _toggleOff = new GUIStyle(GUI.skin.button) { fontSize = 14 };
             _toggleOff.normal.textColor = new Color(0.85f, 0.4f, 0.4f);
-
-            _row = new GUIStyle { padding = new RectOffset(10, 10, 6, 6) };
-            _row.normal.background = _rowTex;
-
-            _rowSelected = new GUIStyle { padding = new RectOffset(10, 10, 6, 6) };
-            _rowSelected.normal.background = _rowSelectedTex;
         }
 
         private static Texture2D Solid(Color color)

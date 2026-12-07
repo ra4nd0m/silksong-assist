@@ -4,6 +4,7 @@ using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.Logging;
 using HarmonyLib;
+using HutongGames.PlayMaker.Actions;
 using InControl;
 using UnityEngine;
 
@@ -25,6 +26,7 @@ namespace SilksongAssist
         internal static ConfigEntry<float> RecoveryDelayMultiplier;
         internal static ConfigEntry<float> TelegraphSpeed;
         internal static ConfigEntry<float> MinTelegraphSeconds;
+        internal static ConfigEntry<float> ProjectileSpeed;
         internal static ConfigEntry<string> SlowMoKeyName;
         internal static ConfigEntry<float> SlowMoFactor;
         internal static ConfigEntry<string> MenuKeyName;
@@ -66,6 +68,10 @@ namespace SilksongAssist
                 "Combat", "MinTelegraphSeconds", 0.35f,
                 "Floor for how long an enemy wind-up is visible, even if the original was shorter.");
 
+            ProjectileSpeed = Config.Bind(
+                "Combat", "ProjectileSpeed", 0.55f,
+                "Speed multiplier for enemy projectiles and flying attacks. 1 = vanilla, 0.5 = half speed.");
+
             SlowMoKeyName = Config.Bind(
                 "SlowMo", "Hotkey", "F9",
                 "Key that toggles slow motion. Any UnityEngine.KeyCode name, e.g. F9, LeftAlt, CapsLock.");
@@ -97,6 +103,9 @@ namespace SilksongAssist
             Verify(typeof(InventoryPaneInput), "GetInventoryButtonPressed", 1);
             Verify(typeof(InventoryPaneInput), "GetInventoryInputPressed", 1);
             Verify(typeof(tk2dSpriteAnimator), "Play", 3);
+            Verify(typeof(SetVelocity2d), "DoSetVelocity", 0);
+            Verify(typeof(SetVelocityByScale), "DoSetVelocity", 0);
+            Verify(typeof(ProjectileVelocityManager), "UpdateVelocity", 0);
         }
 
         private static void Verify(Type type, string methodName, int parameterCount)

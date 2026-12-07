@@ -34,6 +34,14 @@ namespace SilksongAssist
         {
             get
             {
+                // Raw first: it keeps working while the game's action set is disabled.
+                if (Held(InputControlType.Start)
+                    && (Held(InputControlType.Select) || Held(InputControlType.Back)
+                        || Held(InputControlType.View) || Held(InputControlType.Minus)))
+                {
+                    return true;
+                }
+
                 InputHandler handler = InputHandler.Instance;
                 if (handler != null && handler.inputActions != null)
                 {
@@ -41,8 +49,7 @@ namespace SilksongAssist
                         && handler.inputActions.OpenInventory.IsPressed;
                 }
 
-                return Held(InputControlType.Start)
-                    && (Held(InputControlType.Select) || Held(InputControlType.Back));
+                return false;
             }
         }
     }
