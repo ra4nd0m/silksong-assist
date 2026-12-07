@@ -90,6 +90,12 @@ namespace SilksongAssist
             _rows.Add(new BoolRow("Map: also missing",
                 "Also draw markers for what you have not found yet (map-o-matic mode).",
                 AssistPlugin.ShowMapAlsoMissing));
+            _rows.Add(new FloatRow("Map: marker size",
+                "Scales the collectible icons on the map.",
+                AssistPlugin.MapMarkerScale, 0.5f, 3f, 0.25f, "x", null));
+            _rows.Add(new FloatRow("Map: legend size",
+                "Scales the map legend panel.",
+                AssistPlugin.MapLegendScale, 0.5f, 3f, 0.25f, "x", null));
             _rows.Add(new FloatRow("Slow-mo speed", "Time scale while slow motion is on. Toggle it with L3 in game.",
                 AssistPlugin.SlowMoFactor, 0.1f, 1f, 0.05f, "x", null));
             _rows.Add(new BoolRow("Log enemy animations",
@@ -97,9 +103,9 @@ namespace SilksongAssist
                 AssistPlugin.LogEnemyAnimations));
         }
 
-        private const int SlowMoRow = 14;
+        private const int SlowMoRow = 16;
         private const int MapRow = 12;
-        private const int DebugRow = 15;
+        private const int DebugRow = 17;
 
         private void Update()
         {

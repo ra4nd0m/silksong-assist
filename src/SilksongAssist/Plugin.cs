@@ -44,6 +44,8 @@ namespace SilksongAssist
         internal static ConfigEntry<bool> EnableDropMultiplier;
         internal static ConfigEntry<bool> ShowMapFoundOnly;
         internal static ConfigEntry<bool> ShowMapAlsoMissing;
+        internal static ConfigEntry<float> MapMarkerScale;
+        internal static ConfigEntry<float> MapLegendScale;
         internal static ConfigEntry<string> SlowMoKeyName;
         internal static ConfigEntry<float> SlowMoFactor;
         internal static ConfigEntry<string> MenuKeyName;
@@ -135,6 +137,12 @@ namespace SilksongAssist
 
             ShowMapAlsoMissing = Config.Bind("Map", "AlsoShowMissing", false,
                 "Also draw markers for collectibles you have not found yet (map-o-matic mode).");
+
+            MapMarkerScale = Config.Bind("Map", "MarkerScale", 1f,
+                "Size multiplier for the collectible markers on the map.");
+
+            MapLegendScale = Config.Bind("Map", "LegendScale", 1.5f,
+                "Size multiplier for the map legend panel.");
 
             SlowMoKeyName = Config.Bind(
                 "SlowMo", "Hotkey", "F9",

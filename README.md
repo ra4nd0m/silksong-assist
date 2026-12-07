@@ -99,6 +99,8 @@ menu. Values are kept when a hook's master switch is off.
 | `Menu.Hotkey` | F8 | Keyboard key for the menu. |
 | `Map.ShowFound` | true | Draw markers for collected collectibles. |
 | `Map.AlsoShowMissing` | false | Also draw uncollected ones (map-o-matic mode). |
+| `Map.MarkerScale` | 1 | Size multiplier for map markers. |
+| `Map.LegendScale` | 1.5 | Size multiplier for the map legend. |
 | `Debug.LogEnemyAnimations` | false | Log enemy clips, states, projectile components and map visibility. |
 
 The map overlay needs `collectibles.json` next to the DLL in

@@ -32,6 +32,8 @@ namespace SilksongAssist
             public GameObject Object;
             public SpriteRenderer Renderer;
             public Placement Placement;
+            public string Category;
+            public bool HasIcon;
         }
 
         private readonly List<Placement> _placements = new List<Placement>();
@@ -203,6 +205,12 @@ namespace SilksongAssist
             return category == "spool_fragment" || category == "memory_locket" ? 3.3f : 4f;
         }
 
+        private static float MarkerScale(string category, bool hasIcon)
+        {
+            float baseScale = hasIcon ? IconScale(category) : 0.4f;
+            return baseScale * Mathf.Clamp(AssistPlugin.MapMarkerScale.Value, 0.5f, 3f);
+        }
+
         private void Build(GameMap map)
         {
             if (_icons.Count == 0)
@@ -286,8 +294,7 @@ namespace SilksongAssist
                 string category = CategoryKey(placement);
                 _icons.TryGetValue(category, out icon);
 
-                float scale = icon == null ? 0.4f : IconScale(category);
-                markerObject.transform.localScale = Vector3.one * scale;
+                markerObject.transform.localScale = Vector3.one * MarkerScale(category, icon != null);
 
                 SpriteRenderer renderer = markerObject.AddComponent<SpriteRenderer>();
                 renderer.sprite = icon != null ? icon : Sprite;
@@ -302,7 +309,14 @@ namespace SilksongAssist
                     renderer.sortingOrder = 100;
                 }
 
-                _markers.Add(new Marker { Object = markerObject, Renderer = renderer, Placement = placement });
+                _markers.Add(new Marker
+                {
+                    Object = markerObject,
+                    Renderer = renderer,
+                    Placement = placement,
+                    Category = category,
+                    HasIcon = icon != null
+                });
             }
 
             if (_markers.Count > 0)
@@ -394,6 +408,13 @@ namespace SilksongAssist
 
                 bool found = SaveState.IsFound(marker.Placement.Scene, marker.Placement.Id);
                 bool visible = found ? showFound : showMissing;
+
+                float scale = MarkerScale(marker.Category, marker.HasIcon);
+                if (!Mathf.Approximately(marker.Object.transform.localScale.x, scale))
+                {
+                    marker.Object.transform.localScale = Vector3.one * scale;
+                }
+
                 if (marker.Object.activeSelf != visible)
                 {
                     marker.Object.SetActive(visible);
@@ -416,25 +437,28 @@ namespace SilksongAssist
                 _legendBackground.normal.textColor = Color.clear;
             }
 
-            Rect panel = new Rect(Screen.width - 232f, 96f, 208f, 116f);
+            float s = Mathf.Clamp(AssistPlugin.MapLegendScale.Value, 0.5f, 3f);
+            Rect panel = new Rect(Screen.width - 232f * s, 96f, 208f * s, 116f * s);
             Color previous = GUI.color;
             GUI.color = new Color(0f, 0f, 0f, 0.55f);
             GUI.DrawTexture(panel, Texture2D.whiteTexture);
             GUI.color = previous;
 
-            GUIStyle label = new GUIStyle(GUI.skin.label) { fontSize = 12 };
+            GUIStyle label = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(12f * s) };
             label.normal.textColor = Color.white;
-            GUI.Label(new Rect(panel.x + 8f, panel.y + 4f, panel.width - 16f, 18f), "Collectibles", label);
+            GUI.Label(new Rect(panel.x + 8f * s, panel.y + 4f * s, panel.width - 16f * s, 18f * s), "Collectibles", label);
 
-            Legend(panel, 1, "mask_shard", new Color(1f, 0.42f, 0.42f), "Mask Shard");
-            Legend(panel, 2, "spool_fragment", new Color(0.55f, 0.8f, 1f), "Spool Fragment");
-            Legend(panel, 3, "memory_locket", new Color(1f, 0.86f, 0.4f), "Memory Locket");
-            Legend(panel, 4, "memento", new Color(0.82f, 0.62f, 1f), "Memento");
+            Legend(panel, s, 1, "mask_shard", new Color(1f, 0.42f, 0.42f), "Mask Shard");
+            Legend(panel, s, 2, "spool_fragment", new Color(0.55f, 0.8f, 1f), "Spool Fragment");
+            Legend(panel, s, 3, "memory_locket", new Color(1f, 0.86f, 0.4f), "Memory Locket");
+            Legend(panel, s, 4, "memento", new Color(0.82f, 0.62f, 1f), "Memento");
         }
 
-        private void Legend(Rect panel, int row, string key, Color colour, string text)
+        private void Legend(Rect panel, float s, int row, string key, Color colour, string text)
         {
-            Rect iconRect = new Rect(panel.x + 10f, panel.y + 10f + row * 20f, 14f, 14f);
+            float rowHeight = 20f * s;
+            float iconSize = 14f * s;
+            Rect iconRect = new Rect(panel.x + 10f * s, panel.y + (10f + row * 20f) * s, iconSize, iconSize);
             if (_iconTextures.TryGetValue(key, out Texture2D texture) && texture != null)
             {
                 GUI.DrawTexture(iconRect, texture, ScaleMode.ScaleToFit, true);
@@ -447,9 +471,12 @@ namespace SilksongAssist
                 GUI.color = previous;
             }
 
-            GUIStyle label = new GUIStyle(GUI.skin.label) { fontSize = 12 };
+            GUIStyle label = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(12f * s) };
             label.normal.textColor = new Color(0.9f, 0.9f, 0.9f);
-            GUI.Label(new Rect(panel.x + 28f, panel.y + 4f + row * 20f, panel.width - 36f, 20f), text, label);
+            GUI.Label(
+                new Rect(panel.x + 28f * s, panel.y + (4f + row * 20f) * s, panel.width - 36f * s, rowHeight),
+                text,
+                label);
         }
 
         private void Clear()
