@@ -25,6 +25,7 @@ namespace SilksongAssist
         private float _contentHeight;
         private bool _comboWasHeld;
         private bool _loggedStartup;
+        private float _armedAt;
 
         internal static bool OpenForPatches { get; private set; }
         internal static bool ComboHeld { get; private set; }
@@ -43,6 +44,7 @@ namespace SilksongAssist
         {
             _menuKey = ParseKey(AssistPlugin.MenuKeyName.Value);
             AssistPlugin.MenuKeyName.SettingChanged += (_, __) => _menuKey = ParseKey(AssistPlugin.MenuKeyName.Value);
+            _armedAt = Time.unscaledTime + 2f;
             BuildRows();
         }
 
@@ -53,36 +55,35 @@ namespace SilksongAssist
                 "Bumping into an idle enemy does nothing. Attacks still connect.",
                 AssistPlugin.ImmuneToContact));
             _rows.Add(new FloatRow("Incoming damage", "Scales what enemy attacks do to you. 1 = vanilla, 0 = nothing.",
-                AssistPlugin.DamageTakenMultiplier, 0f, 1f, 0.05f, ""));
+                AssistPlugin.DamageTakenMultiplier, 0f, 1f, 0.05f, string.Empty, AssistPlugin.EnableDamageTaken));
             _rows.Add(new BoolRow("Also scale platforming hazards",
                 "Applies the damage scale to spikes, acid, lava, steam and the like.",
                 AssistPlugin.AffectsPlatformingHazards));
             _rows.Add(new FloatRow("Invincibility after a hit", "How long you stay safe after taking damage.",
-                AssistPlugin.InvulnerabilityMultiplier, 1f, 5f, 0.25f, "x"));
+                AssistPlugin.InvulnerabilityMultiplier, 1f, 5f, 0.25f, "x", AssistPlugin.EnableInvulnerability));
             _rows.Add(new FloatRow("Your damage to enemies", "Raise it to clear crowded waves faster.",
-                AssistPlugin.EnemyDamageMultiplier, 0.5f, 5f, 0.25f, "x"));
+                AssistPlugin.EnemyDamageMultiplier, 0.5f, 5f, 0.25f, "x", AssistPlugin.EnableEnemyDamage));
             _rows.Add(new FloatRow("Gap between enemy attacks",
                 "Stretches enemy recovery pauses, so they attack less often. 1 = vanilla.",
-                AssistPlugin.RecoveryDelayMultiplier, 1f, 3f, 0.1f, "x"));
+                AssistPlugin.RecoveryDelayMultiplier, 1f, 3f, 0.1f, "x", AssistPlugin.EnableRecoveryDelay));
             _rows.Add(new FloatRow("Enemy wind-up speed",
                 "Playback speed of anticipation animations. 0.5 = twice as long to react.",
-                AssistPlugin.TelegraphSpeed, 0.2f, 1f, 0.05f, "x"));
+                AssistPlugin.TelegraphSpeed, 0.2f, 1f, 0.05f, "x", AssistPlugin.EnableTelegraph));
             _rows.Add(new FloatRow("Projectile speed",
                 "Speed of enemy projectiles and thrown attacks. 0.5 = half speed.",
-                AssistPlugin.ProjectileSpeed, 0.2f, 1f, 0.05f, "x"));
+                AssistPlugin.ProjectileSpeed, 0.2f, 1f, 0.05f, "x", AssistPlugin.EnableProjectileSlow));
             _rows.Add(new FloatRow("Slow-mo speed", "Time scale while slow motion is on. Toggle it with L3 in game.",
-                AssistPlugin.SlowMoFactor, 0.1f, 1f, 0.05f, "x"));
+                AssistPlugin.SlowMoFactor, 0.1f, 1f, 0.05f, "x", null));
+            _rows.Add(new BoolRow("Log enemy animations",
+                "Writes every enemy clip and FSM state to the log, for wind-ups that still feel instant.",
+                AssistPlugin.LogEnemyAnimations));
         }
 
         private const int SlowMoRow = 8;
+        private const int DebugRow = 9;
 
         private void Update()
         {
-            if (Input.GetKeyDown(_menuKey))
-            {
-                Toggle();
-            }
-
             ComboHeld = Gamepad.MenuComboHeld;
 
             if (!_loggedStartup && InputHandler.Instance != null && InputHandler.Instance.inputActions != null)
@@ -94,6 +95,19 @@ namespace SilksongAssist
                     $"Combo check: device={device?.Name} pause={handler.inputActions.Pause.IsPressed} "
                     + $"inventory={handler.inputActions.OpenInventory.IsPressed} "
                     + $"start={Gamepad.Held(InputControlType.Start)} back={Gamepad.Held(InputControlType.Back)} select={Gamepad.Held(InputControlType.Select)}");
+            }
+
+            // Ignore input for the first moment of the session so a controller
+            // connecting or a stray keypress can't pop the menu open on its own.
+            if (Time.unscaledTime < _armedAt)
+            {
+                _comboWasHeld = ComboHeld;
+                return;
+            }
+
+            if (Input.GetKeyDown(_menuKey))
+            {
+                Toggle();
             }
 
             if (ComboHeld && !_comboWasHeld)
@@ -151,6 +165,11 @@ namespace SilksongAssist
                 || Input.GetKeyDown(KeyCode.Space))
             {
                 _rows[_selected].Activate();
+            }
+
+            if (Gamepad.Pressed(InputControlType.Action3) || Input.GetKeyDown(KeyCode.X))
+            {
+                _rows[_selected].ToggleOnOff();
             }
 
             if (Gamepad.Pressed(InputControlType.Action2)
@@ -343,13 +362,18 @@ namespace SilksongAssist
                     GUI.Label(new Rect(4f, y, view.width - 8f, SectionHeight), "Slow motion", _section);
                     y += SectionHeight;
                 }
+                else if (i == DebugRow)
+                {
+                    GUI.Label(new Rect(4f, y, view.width - 8f, SectionHeight), "Debug", _section);
+                    y += SectionHeight;
+                }
 
                 DrawRow(i, new Rect(4f, y, view.width - 8f, RowHeight), view.width - 16f);
                 y += RowHeight;
             }
 
             GUI.Label(new Rect(8f, y + 4f, view.width - 16f, 40f),
-                "D-pad or left stick: move   Left/Right: adjust   A: toggle   B: close   L3: slow-mo   F8: menu", _hint);
+                "D-pad/left stick: move   Left/Right: adjust   A: toggle   X: hook on/off   B: close   L3: slow-mo", _hint);
 
             GUI.EndGroup();
             GUI.EndGroup();
@@ -357,7 +381,7 @@ namespace SilksongAssist
 
         private float ComputeContentHeight()
         {
-            float height = _rows.Count * RowHeight + SectionHeight * 2f + 44f;
+            float height = _rows.Count * RowHeight + SectionHeight * 3f + 44f;
             return height;
         }
 
@@ -376,10 +400,25 @@ namespace SilksongAssist
             GUI.DrawTexture(rect, Texture2D.whiteTexture);
             GUI.color = previous;
 
-            float textWidth = contentWidth - 320f;
-            GUI.Label(new Rect(rect.x + 12f, rect.y + 8f, textWidth, 22f),
-                (selected ? "> " : "   ") + _rows[index].Name, _label);
-            GUI.Label(new Rect(rect.x + 12f, rect.y + 30f, textWidth, 32f), _rows[index].Description, _hint);
+            float textWidth = contentWidth - 350f;
+            float textX = rect.x + 12f;
+
+            if (_rows[index].SupportsToggle)
+            {
+                bool on = _rows[index].IsOn;
+                bool next = GUI.Toggle(new Rect(rect.x + 10f, rect.y + 24f, 22f, 22f), on, string.Empty);
+                if (next != on)
+                {
+                    _selected = index;
+                    _rows[index].ToggleOnOff();
+                }
+
+                textX += 30f;
+            }
+
+            GUI.Label(new Rect(textX, rect.y + 8f, textWidth, 22f),
+                (selected ? "> " : string.Empty) + _rows[index].Name, _label);
+            GUI.Label(new Rect(textX, rect.y + 30f, textWidth, 32f), _rows[index].Description, _hint);
 
             float controlsRight = rect.x + contentWidth - 8f;
             float resetX = controlsRight - 58f;
@@ -487,6 +526,12 @@ namespace SilksongAssist
 
             public string Description { get; }
 
+            public virtual bool SupportsToggle => true;
+
+            public abstract bool IsOn { get; }
+
+            public abstract void ToggleOnOff();
+
             public abstract void Adjust(int direction);
 
             public virtual void Activate()
@@ -500,28 +545,42 @@ namespace SilksongAssist
         private sealed class FloatRow : Row
         {
             private readonly ConfigEntry<float> _entry;
+            private readonly ConfigEntry<bool> _enabled;
             private readonly float _min;
             private readonly float _max;
             private readonly float _step;
             private readonly string _suffix;
 
-            public FloatRow(string name, string description, ConfigEntry<float> entry, float min, float max, float step, string suffix)
+            public FloatRow(string name, string description, ConfigEntry<float> entry, float min, float max, float step, string suffix, ConfigEntry<bool> enabled)
                 : base(name, description)
             {
                 _entry = entry;
+                _enabled = enabled;
                 _min = min;
                 _max = max;
                 _step = step;
                 _suffix = suffix;
             }
 
-            public string Display => _entry.Value.ToString("0.00", CultureInfo.InvariantCulture) + _suffix;
+            public override bool SupportsToggle => _enabled != null;
+
+            public override bool IsOn => _enabled == null || _enabled.Value;
+
+            public override void ToggleOnOff()
+            {
+                if (_enabled != null)
+                {
+                    _enabled.Value = !_enabled.Value;
+                }
+            }
 
             public override void Adjust(int direction)
             {
                 float next = _entry.Value + _step * direction;
                 _entry.Value = Mathf.Round(Mathf.Clamp(next, _min, _max) / _step) * _step;
             }
+
+            public string Display => _entry.Value.ToString("0.00", CultureInfo.InvariantCulture) + _suffix;
 
             public override void Reset()
             {
@@ -540,6 +599,13 @@ namespace SilksongAssist
             }
 
             public bool Value => _entry.Value;
+
+            public override bool IsOn => _entry.Value;
+
+            public override void ToggleOnOff()
+            {
+                _entry.Value = !_entry.Value;
+            }
 
             public override void Adjust(int direction)
             {

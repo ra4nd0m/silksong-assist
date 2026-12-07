@@ -27,6 +27,13 @@ namespace SilksongAssist
         internal static ConfigEntry<float> TelegraphSpeed;
         internal static ConfigEntry<float> MinTelegraphSeconds;
         internal static ConfigEntry<float> ProjectileSpeed;
+        internal static ConfigEntry<bool> LogEnemyAnimations;
+        internal static ConfigEntry<bool> EnableDamageTaken;
+        internal static ConfigEntry<bool> EnableInvulnerability;
+        internal static ConfigEntry<bool> EnableEnemyDamage;
+        internal static ConfigEntry<bool> EnableRecoveryDelay;
+        internal static ConfigEntry<bool> EnableTelegraph;
+        internal static ConfigEntry<bool> EnableProjectileSlow;
         internal static ConfigEntry<string> SlowMoKeyName;
         internal static ConfigEntry<float> SlowMoFactor;
         internal static ConfigEntry<string> MenuKeyName;
@@ -71,6 +78,23 @@ namespace SilksongAssist
             ProjectileSpeed = Config.Bind(
                 "Combat", "ProjectileSpeed", 0.55f,
                 "Speed multiplier for enemy projectiles and flying attacks. 1 = vanilla, 0.5 = half speed.");
+
+            LogEnemyAnimations = Config.Bind(
+                "Debug", "LogEnemyAnimations", false,
+                "Write every enemy animation clip and its FSM state to the log, to find wind-ups that are not being slowed.");
+
+            EnableDamageTaken = Config.Bind("Combat", "DamageTakenEnabled", true,
+                "Master switch for incoming damage scaling. Keeps the value when switched off.");
+            EnableInvulnerability = Config.Bind("Combat", "InvulnerabilityEnabled", true,
+                "Master switch for the invincibility window. Keeps the value when switched off.");
+            EnableEnemyDamage = Config.Bind("Combat", "EnemyDamageEnabled", true,
+                "Master switch for your damage scaling. Keeps the value when switched off.");
+            EnableRecoveryDelay = Config.Bind("Combat", "RecoveryDelayEnabled", true,
+                "Master switch for enemy recovery spacing. Keeps the value when switched off.");
+            EnableTelegraph = Config.Bind("Combat", "TelegraphEnabled", true,
+                "Master switch for wind-up slowdown. Keeps the value when switched off.");
+            EnableProjectileSlow = Config.Bind("Combat", "ProjectileSlowEnabled", true,
+                "Master switch for projectile slowdown. Keeps the value when switched off.");
 
             SlowMoKeyName = Config.Bind(
                 "SlowMo", "Hotkey", "F9",

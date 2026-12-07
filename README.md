@@ -23,6 +23,7 @@ Copy `SilksongAssist.dll` into:
 - **D-pad / left stick**: move between rows.
 - **Left / Right** (d-pad or keyboard): adjust the selected row.
 - **A** (or Enter/Space): toggle the selected row.
+- **X** (Square), or the checkbox: turn the selected hook on or off without losing its configured value.
 - **B** (or Backspace/Esc): close.
 - **L3** (left stick click), or **F9**: toggle slow motion in game.
 - Mouse works too.
@@ -45,6 +46,9 @@ Edit while the game is closed, or use the in-game menu.
 | `Combat.EnemyRecoveryDelay` | 1.6 | Stretches enemy recovery/idle pauses, so attacks come less often. |
 | `Combat.EnemyTelegraphSpeed` | 0.5 | Playback speed of enemy anticipation animations; 0.5 doubles reaction time. |
 | `Combat.MinTelegraphSeconds` | 0.35 | Floor for how long a wind-up stays visible. |
+| `Combat.ProjectileSpeed` | 0.55 | Speed multiplier for enemy projectiles and thrown attacks. |
+| `Combat.*Enabled` | true | Master switch per hook (damage taken, invulnerability, enemy damage, recovery, telegraph, projectiles). The value is untouched while off. |
+| `Debug.LogEnemyAnimations` | false | Log every enemy clip and FSM state, for wind-ups that still feel instant. |
 | `SlowMo.Hotkey` | F9 | Keyboard key that toggles slow motion. Any `UnityEngine.KeyCode` name. |
 | `SlowMo.Factor` | 0.5 | Time scale while slow motion is on. |
 | `Menu.Hotkey` | F8 | Keyboard key that opens the menu. Any `UnityEngine.KeyCode` name. |

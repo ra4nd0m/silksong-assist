@@ -13,6 +13,11 @@ namespace SilksongAssist
     {
         internal static void Scale(GameObject go)
         {
+            if (!AssistPlugin.EnableProjectileSlow.Value)
+            {
+                return;
+            }
+
             float mult = Mathf.Clamp(AssistPlugin.ProjectileSpeed.Value, 0.1f, 1f);
             if (mult >= 1f || go == null)
             {

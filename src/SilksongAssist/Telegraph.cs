@@ -1,4 +1,7 @@
+using System.Collections.Generic;
+using System.Text;
 using HarmonyLib;
+using HutongGames.PlayMaker;
 using UnityEngine;
 
 namespace SilksongAssist
@@ -15,6 +18,8 @@ namespace SilksongAssist
     })]
     internal static class EnemyTelegraphPatch
     {
+        private static readonly HashSet<string> Seen = new HashSet<string>();
+
         private static void Prefix(ref tk2dSpriteAnimationClip clip, ref float clipStartTime, ref float overrideFps, tk2dSpriteAnimator __instance)
         {
             if (clip == null || __instance == null)
@@ -22,16 +27,26 @@ namespace SilksongAssist
                 return;
             }
 
-            float speed = Mathf.Clamp(AssistPlugin.TelegraphSpeed.Value, 0.2f, 1f);
             GameObject go = __instance.gameObject;
-
-            if (speed >= 1f || go == null || go.GetComponentInParent<HealthManager>() == null || go.GetComponentInParent<HeroController>() != null)
+            if (go == null
+                || go.GetComponentInParent<HealthManager>() == null
+                || go.GetComponentInParent<HeroController>() != null)
             {
                 return;
             }
 
             // Clip naming is inconsistent, so the FSM's current state is the fallback.
-            if (!IsAnticipation(clip.name) && !EnemyState.IsAnticipating(go))
+            bool anticipation = IsAnticipation(clip.name) || EnemyState.IsAnticipating(go);
+            float speed = AssistPlugin.EnableTelegraph.Value
+                ? Mathf.Clamp(AssistPlugin.TelegraphSpeed.Value, 0.2f, 1f)
+                : 1f;
+
+            if (AssistPlugin.LogEnemyAnimations.Value)
+            {
+                LogClip(clip.name, go, anticipation);
+            }
+
+            if (!anticipation || speed >= 1f)
             {
                 return;
             }
@@ -56,6 +71,30 @@ namespace SilksongAssist
             overrideFps = fps;
         }
 
+        private static void LogClip(string clipName, GameObject go, bool anticipation)
+        {
+            StringBuilder states = new StringBuilder();
+            PlayMakerFSM[] fsms = go.GetComponentsInChildren<PlayMakerFSM>(true);
+            for (int i = 0; i < fsms.Length; i++)
+            {
+                if (fsms[i] != null && !string.IsNullOrEmpty(fsms[i].ActiveStateName))
+                {
+                    if (states.Length > 0)
+                    {
+                        states.Append(" / ");
+                    }
+
+                    states.Append(fsms[i].FsmName).Append(':').Append(fsms[i].ActiveStateName);
+                }
+            }
+
+            string key = $"{go.name}|{clipName}|{states}";
+            if (Seen.Add(key))
+            {
+                AssistPlugin.Log.LogInfo($"[anim] {go.name} clip='{clipName}' antic={anticipation} states={states}");
+            }
+        }
+
         private static bool IsAnticipation(string clipName)
         {
             if (string.IsNullOrEmpty(clipName))
@@ -64,7 +103,10 @@ namespace SilksongAssist
             }
 
             string name = clipName.ToLowerInvariant();
-            return name.Contains("antic") || name.Contains("windup") || name.Contains("wind up") || name.Contains("telegraph");
+            return name.Contains("antic") || name.Contains("windup") || name.Contains("wind up")
+                || name.Contains("telegraph") || name.Contains("tell") || name.Contains("prep")
+                || name.Contains("ready") || name.Contains("raise") || name.Contains("aim")
+                || name.Contains("gather");
         }
     }
 }

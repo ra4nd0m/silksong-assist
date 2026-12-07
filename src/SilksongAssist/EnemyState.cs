@@ -19,7 +19,8 @@ namespace SilksongAssist
                 RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
         private static readonly Regex Anticipating =
-            new Regex("antic|windup|wind up|telegraph", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+            new Regex("antic|windup|wind up|telegraph|tell|prep|ready|raise|aim|gather",
+                RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
         internal static bool IsAttacking(GameObject enemy)
         {

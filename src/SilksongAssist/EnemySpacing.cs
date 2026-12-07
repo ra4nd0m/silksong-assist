@@ -99,7 +99,9 @@ namespace SilksongAssist
 
         private void Apply()
         {
-            float mult = Mathf.Clamp(AssistPlugin.RecoveryDelayMultiplier.Value, 1f, 4f);
+            float mult = AssistPlugin.EnableRecoveryDelay.Value
+                ? Mathf.Clamp(AssistPlugin.RecoveryDelayMultiplier.Value, 1f, 4f)
+                : 1f;
             if (Mathf.Approximately(mult, _applied))
             {
                 return;

@@ -25,6 +25,11 @@ namespace SilksongAssist
                 return true;
             }
 
+            if (!AssistPlugin.EnableDamageTaken.Value)
+            {
+                return true;
+            }
+
             float mult = Mathf.Clamp(AssistPlugin.DamageTakenMultiplier.Value, 0f, 1f);
             if (mult >= 1f)
             {
@@ -74,6 +79,11 @@ namespace SilksongAssist
     {
         private static void Prefix(ref float duration)
         {
+            if (!AssistPlugin.EnableInvulnerability.Value)
+            {
+                return;
+            }
+
             float mult = Mathf.Max(1f, AssistPlugin.InvulnerabilityMultiplier.Value);
             duration *= mult;
         }
@@ -84,6 +94,11 @@ namespace SilksongAssist
     {
         private static void Prefix(ref HitInstance hitInstance)
         {
+            if (!AssistPlugin.EnableEnemyDamage.Value)
+            {
+                return;
+            }
+
             float mult = AssistPlugin.EnemyDamageMultiplier.Value;
             if (Mathf.Approximately(mult, 1f) || hitInstance.DamageDealt <= 0)
             {
