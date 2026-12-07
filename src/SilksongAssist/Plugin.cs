@@ -164,7 +164,8 @@ namespace SilksongAssist
             Verify(typeof(SpawnObjectFromGlobalPoolV2), "OnEnter", 0);
             Verify(typeof(HeroController), "AddSilk", 4);
             Verify(typeof(HeroController), "DoSilkRegen", 0);
-            Verify(typeof(CurrencyManager), "ChangeCurrency", 3);
+            Verify(typeof(CurrencyManager), "AddGeo", 1);
+            Verify(typeof(CurrencyManager), "AddShards", 1);
         }
 
         private static void Verify(Type type, string methodName, int parameterCount)

@@ -108,23 +108,32 @@ namespace SilksongAssist
         }
     }
 
-    [HarmonyPatch(typeof(CurrencyManager), "ChangeCurrency")]
-    internal static class CurrencyGainPatch
+    [HarmonyPatch(typeof(CurrencyManager), nameof(CurrencyManager.AddGeo))]
+    internal static class GeoPickupPatch
     {
         private static void Prefix(ref int amount)
         {
+            amount = Scaled(amount);
+        }
+
+        internal static int Scaled(int amount)
+        {
             if (!AssistPlugin.EnableDropMultiplier.Value || amount <= 0)
             {
-                return;
+                return amount;
             }
 
             float mult = Mathf.Clamp(AssistPlugin.DropMultiplier.Value, 1f, 5f);
-            if (mult <= 1f)
-            {
-                return;
-            }
+            return mult <= 1f ? amount : Mathf.Max(1, Mathf.RoundToInt(amount * mult));
+        }
+    }
 
-            amount = Mathf.Max(1, Mathf.RoundToInt(amount * mult));
+    [HarmonyPatch(typeof(CurrencyManager), nameof(CurrencyManager.AddShards))]
+    internal static class ShardPickupPatch
+    {
+        private static void Prefix(ref int amount)
+        {
+            amount = GeoPickupPatch.Scaled(amount);
         }
     }
 
