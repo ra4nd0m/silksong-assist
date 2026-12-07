@@ -38,6 +38,8 @@ namespace SilksongAssist
         internal static ConfigEntry<bool> EnableProjectileDensity;
         internal static ConfigEntry<float> AttackAnimSpeed;
         internal static ConfigEntry<bool> EnableAttackAnim;
+        internal static ConfigEntry<float> SilkGainMultiplier;
+        internal static ConfigEntry<bool> EnableSilkGain;
         internal static ConfigEntry<string> SlowMoKeyName;
         internal static ConfigEntry<float> SlowMoFactor;
         internal static ConfigEntry<string> MenuKeyName;
@@ -112,6 +114,12 @@ namespace SilksongAssist
             EnableAttackAnim = Config.Bind("Combat", "EnemyAttackAnimEnabled", true,
                 "Master switch for attack animation speed. Keeps the value when switched off.");
 
+            SilkGainMultiplier = Config.Bind("Combat", "SilkGainMultiplier", 1f,
+                "Scales silk gained from hits, so killing faster does not starve your silk. 1 = vanilla.");
+
+            EnableSilkGain = Config.Bind("Combat", "SilkGainEnabled", true,
+                "Master switch for silk gain scaling. Keeps the value when switched off.");
+
             SlowMoKeyName = Config.Bind(
                 "SlowMo", "Hotkey", "F9",
                 "Key that toggles slow motion. Any UnityEngine.KeyCode name, e.g. F9, LeftAlt, CapsLock.");
@@ -146,6 +154,7 @@ namespace SilksongAssist
             Verify(typeof(tk2dSpriteAnimator), "Play", 3);
             Verify(typeof(SpawnObjectFromGlobalPool), "OnEnter", 0);
             Verify(typeof(SpawnObjectFromGlobalPoolV2), "OnEnter", 0);
+            Verify(typeof(HeroController), "AddSilk", 4);
         }
 
         private static void Verify(Type type, string methodName, int parameterCount)

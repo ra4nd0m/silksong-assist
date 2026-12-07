@@ -63,7 +63,24 @@ namespace SilksongAssist
                 {
                     if (AssistPlugin.LogEnemyAnimations.Value && _logged.Add(go.name))
                     {
-                        AssistPlugin.Log.LogInfo($"[projectile] {go.name}: no Rigidbody2D, cannot slow flight");
+                        System.Text.StringBuilder components = new System.Text.StringBuilder();
+                        MonoBehaviour[] behaviours = go.GetComponentsInChildren<MonoBehaviour>(true);
+                        for (int j = 0; j < behaviours.Length; j++)
+                        {
+                            if (behaviours[j] == null)
+                            {
+                                continue;
+                            }
+
+                            if (components.Length > 0)
+                            {
+                                components.Append(", ");
+                            }
+
+                            components.Append(behaviours[j].GetType().Name);
+                        }
+
+                        AssistPlugin.Log.LogInfo($"[projectile] {go.name}: no Rigidbody2D; components {components}");
                     }
 
                     continue;

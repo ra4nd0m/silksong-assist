@@ -75,8 +75,7 @@ namespace SilksongAssist
     }
 
     [HarmonyPatch(typeof(HeroController), "StartInvulnerable")]
-    internal static class HeroInvulnerabilityPatch
-    {
+    internal static class HeroInvulnerabilityPatch    {
         private static void Prefix(ref float duration)
         {
             if (!AssistPlugin.EnableInvulnerability.Value)
@@ -106,6 +105,32 @@ namespace SilksongAssist
             }
 
             hitInstance.DamageDealt = Mathf.Max(1, Mathf.RoundToInt(hitInstance.DamageDealt * Mathf.Max(0.05f, mult)));
+        }
+    }
+
+    [HarmonyPatch(typeof(HeroController), "AddSilk", new[]
+    {
+        typeof(int),
+        typeof(bool),
+        typeof(SilkSpool.SilkAddSource),
+        typeof(bool)
+    })]
+    internal static class SilkGainPatch
+    {
+        private static void Prefix(ref int amount, SilkSpool.SilkAddSource source)
+        {
+            if (!AssistPlugin.EnableSilkGain.Value || source != SilkSpool.SilkAddSource.Normal || amount <= 0)
+            {
+                return;
+            }
+
+            float mult = Mathf.Clamp(AssistPlugin.SilkGainMultiplier.Value, 1f, 5f);
+            if (mult <= 1f)
+            {
+                return;
+            }
+
+            amount = Mathf.Max(1, Mathf.RoundToInt(amount * mult));
         }
     }
 
