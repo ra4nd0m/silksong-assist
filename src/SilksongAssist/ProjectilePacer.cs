@@ -29,7 +29,7 @@ namespace SilksongAssist
                 return;
             }
 
-            _timer = 0.25f;
+            _timer = 0.1f;
 
             if (!AssistPlugin.EnableProjectileSlow.Value)
             {
@@ -69,10 +69,6 @@ namespace SilksongAssist
                 }
 
                 int id = body.GetInstanceID();
-                if (ProjectileSlow.Patched.Contains(id))
-                {
-                    continue;
-                }
 
                 Vector2 velocity = body.linearVelocity;
                 float speed = velocity.magnitude;

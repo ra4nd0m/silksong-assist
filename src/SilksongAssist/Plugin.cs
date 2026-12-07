@@ -144,9 +144,6 @@ namespace SilksongAssist
             Verify(typeof(InventoryPaneInput), "GetInventoryButtonPressed", 1);
             Verify(typeof(InventoryPaneInput), "GetInventoryInputPressed", 1);
             Verify(typeof(tk2dSpriteAnimator), "Play", 3);
-            Verify(typeof(SetVelocity2d), "DoSetVelocity", 0);
-            Verify(typeof(SetVelocityByScale), "DoSetVelocity", 0);
-            Verify(typeof(ProjectileVelocityManager), "UpdateVelocity", 0);
             Verify(typeof(SpawnObjectFromGlobalPool), "OnEnter", 0);
             Verify(typeof(SpawnObjectFromGlobalPoolV2), "OnEnter", 0);
         }
