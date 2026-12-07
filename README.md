@@ -75,7 +75,7 @@ menu. Values are kept when a hook's master switch is off.
 | `Combat.EnemyDamageEnabled` | true | Master switch. |
 | `Combat.SilkGainMultiplier` | 1 | Silk earned from hits. Regeneration is excluded. |
 | `Combat.SilkGainEnabled` | true | Master switch. |
-| `Combat.DropMultiplier` | 1 | Rosaries and shell shards gained. |
+| `Combat.DropMultiplier` | 1 | Rosaries and shell shards picked up. |
 | `Combat.DropMultiplierEnabled` | true | Master switch. |
 | `Combat.EnemyRecoveryDelay` | 1.6 | Stretches enemy recovery pauses. |
 | `Combat.RecoveryDelayEnabled` | true | Master switch. |
