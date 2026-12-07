@@ -1,3 +1,4 @@
+using HarmonyLib;
 using BepInEx;
 using System;
 using System.Collections.Generic;
@@ -368,15 +369,26 @@ namespace SilksongAssist
             _markers.Clear();
         }
 
-        private static bool IsMapVisible(GameMap map)
+        private GameObject _compass;
+
+        private bool IsMapVisible(GameMap map)
         {
             if (map == null || !map.isActiveAndEnabled)
             {
                 return false;
             }
 
-            CanvasGroup group = map.GetComponentInParent<CanvasGroup>();
-            return group == null || (group.gameObject.activeInHierarchy && group.alpha > 0.01f);
+            if (_compass == null)
+            {
+                _compass = AccessTools.Field(typeof(GameMap), "compassIcon")?.GetValue(map) as GameObject;
+            }
+
+            if (_compass != null)
+            {
+                return _compass.activeInHierarchy;
+            }
+
+            return Reference != null && Reference.isVisible;
         }
     }
 }
