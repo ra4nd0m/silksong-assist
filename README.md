@@ -21,11 +21,11 @@ menu.
   game input is disabled while it is open.
 - **D-pad / left stick**: move between rows.
 - **Left / Right**: adjust the selected value.
-- **A** (or Enter/Space): toggle a setting.
+- **A** (or Enter/Space): toggle a setting, or open the tool codex row.
 - **X** (Square), or the row checkbox: turn the selected hook on or off,
   keeping its configured value.
 - **Y** (Triangle) or **R**: reset the selected setting to its default.
-- **B** (or Backspace/Esc): close.
+- **B** (or Backspace/Esc): close, or step back out of the codex.
 - **L3** (left stick click) or **F9**: toggle slow motion.
 - Mouse works too.
 
@@ -53,6 +53,11 @@ excluded.
 
 **Slow motion** - a toggled time scale via the game's own `TimeManager`, so
 pause and cutscenes keep working.
+
+**Tool codex** - a read-only page in the menu listing every tool's damage, damage
+effects (shredding, spearing, searing), poison and zap ticks, silk cost, cooldown
+and capacity, plus your current nail damage, crest and equipped tools. Values are
+read live from the game, so crest and upgrade changes show up immediately.
 
 **Map overlay** - markers on the full map for mask shards, spool fragments and
 memory lockets, drawn in the same space as the compass. Hornet's own position is

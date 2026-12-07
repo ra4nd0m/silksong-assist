@@ -18,7 +18,7 @@ namespace SilksongAssist
         private Vector2 _scroll;
         private int _selected;
         private readonly List<Row> _rows = new List<Row>();
-        private readonly Rect[] _rowRects = new Rect[16];
+        private Rect[] _rowRects = new Rect[0];
         private KeyCode _menuKey = KeyCode.F8;
         private float _navRepeat;
         private float _viewport = 400f;
@@ -26,6 +26,12 @@ namespace SilksongAssist
         private bool _comboWasHeld;
         private bool _loggedStartup;
         private float _armedAt;
+
+        private bool _codexOpen;
+        private List<ToolCodex.Entry> _codex = new List<ToolCodex.Entry>();
+        private Vector2 _codexScroll;
+        private int _codexSelected;
+        private float _codexViewport = 400f;
 
         internal static bool OpenForPatches { get; private set; }
         internal static bool ComboHeld { get; private set; }
@@ -113,6 +119,53 @@ namespace SilksongAssist
             _rows.Add(new BoolRow("Log enemy animations",
                 "Writes every enemy clip and FSM state to the log, for wind-ups that still feel instant.",
                 AssistPlugin.LogEnemyAnimations));
+            _rows.Add(new ActionRow("Tool codex",
+                "Damage, cost and effects for every tool, plus your current nail and crest.",
+                OpenCodex));
+
+            _rowRects = new Rect[_rows.Count];
+        }
+
+        private void OpenCodex()
+        {
+            _codex = ToolCodex.Build();
+            _codexSelected = 0;
+            _codexScroll = Vector2.zero;
+            _codexOpen = true;
+        }
+
+        private void NavigateCodex(int vertical)
+        {
+            if (_navRepeat <= 0f && vertical != 0 && _codex.Count > 0)
+            {
+                _codexSelected = Mathf.Clamp(_codexSelected + vertical, 0, _codex.Count - 1);
+                _navRepeat = 0.12f;
+                ScrollCodexToSelection();
+            }
+
+            if (Gamepad.Pressed(InputControlType.Action2)
+                || Input.GetKeyDown(KeyCode.Backspace)
+                || Input.GetKeyDown(KeyCode.Escape))
+            {
+                _codexOpen = false;
+            }
+        }
+
+        private void ScrollCodexToSelection()
+        {
+            const float rowHeight = 56f;
+            float top = _codexSelected * rowHeight;
+            if (top < _codexScroll.y)
+            {
+                _codexScroll.y = top;
+            }
+            else if (top + rowHeight > _codexScroll.y + _codexViewport)
+            {
+                _codexScroll.y = top + rowHeight - _codexViewport + 8f;
+            }
+
+            float content = _codex.Count * rowHeight + 8f;
+            _codexScroll.y = Mathf.Clamp(_codexScroll.y, 0f, Mathf.Max(0f, content - _codexViewport));
         }
 
         private const int SlowMoRow = 20;
@@ -179,6 +232,12 @@ namespace SilksongAssist
 
             int vertical = GetVertical();
             int horizontal = GetHorizontal();
+
+            if (_codexOpen)
+            {
+                NavigateCodex(vertical);
+                return;
+            }
 
             if (_navRepeat <= 0f)
             {
@@ -329,6 +388,7 @@ namespace SilksongAssist
 
             _open = false;
             OpenForPatches = false;
+            _codexOpen = false;
             SetGameInputEnabled(true);
             if (_freeze != null)
             {
@@ -391,6 +451,12 @@ namespace SilksongAssist
             GUI.color = new Color(0.87f, 0.77f, 0.45f, 0.5f);
             GUI.DrawTexture(new Rect(panel.x, panel.y, panel.width, 2f), Texture2D.whiteTexture);
             GUI.color = previous;
+
+            if (_codexOpen)
+            {
+                DrawCodex(panel);
+                return;
+            }
 
             GUI.Label(new Rect(panel.x + 28f, panel.y + 14f, panel.width - 56f, 40f), "Silksong Assist", _title);
             GUI.Label(new Rect(panel.x + 30f, panel.y + 54f, panel.width - 60f, 24f),
@@ -457,6 +523,65 @@ namespace SilksongAssist
                 _hint);
         }
 
+        private void DrawCodex(Rect panel)
+        {
+            GUI.Label(new Rect(panel.x + 28f, panel.y + 12f, panel.width - 56f, 40f), "Tool codex", _title);
+            GUI.Label(new Rect(panel.x + 30f, panel.y + 50f, panel.width - 60f, 22f), ToolCodex.Summary(), _subtitle);
+            GUI.Label(new Rect(panel.x + 30f, panel.y + 70f, panel.width - 60f, 22f), ToolCodex.EquippedLine(), _subtitle);
+
+            Rect view = new Rect(panel.x + 20f, panel.y + 100f, panel.width - 40f, panel.height - 100f - 48f);
+            _codexViewport = view.height;
+
+            if (Event.current.type == EventType.ScrollWheel)
+            {
+                _codexScroll.y += Event.current.delta.y * 22f;
+                Event.current.Use();
+            }
+
+            const float rowHeight = 56f;
+            float contentHeight = _codex.Count * rowHeight + 8f;
+            _codexScroll.y = Mathf.Clamp(_codexScroll.y, 0f, Mathf.Max(0f, contentHeight - _codexViewport));
+
+            GUI.BeginGroup(view);
+            GUI.BeginGroup(new Rect(0f, -_codexScroll.y, view.width, contentHeight));
+
+            for (int i = 0; i < _codex.Count; i++)
+            {
+                ToolCodex.Entry entry = _codex[i];
+                bool selected = i == _codexSelected;
+                Rect row = new Rect(4f, i * rowHeight, view.width - 8f, rowHeight - 4f);
+
+                Color previous = GUI.color;
+                GUI.color = selected ? new Color(0.87f, 0.77f, 0.45f, 0.20f) : new Color(1f, 1f, 1f, 0.045f);
+                GUI.DrawTexture(row, Texture2D.whiteTexture);
+                GUI.color = previous;
+
+                GUI.Label(new Rect(row.x + 12f, row.y + 6f, row.width - 140f, 22f),
+                    (selected ? "> " : string.Empty) + entry.Name, _label);
+
+                if (entry.Equipped)
+                {
+                    GUI.Label(new Rect(row.x + row.width - 100f, row.y + 6f, 92f, 22f), "equipped", _hint);
+                }
+
+                GUI.Label(new Rect(row.x + 12f, row.y + 28f, row.width - 24f, 22f), entry.Stats, _hint);
+            }
+
+            GUI.EndGroup();
+            GUI.EndGroup();
+
+            float footerY = panel.y + panel.height - 44f;
+            Color footer = GUI.color;
+            GUI.color = new Color(0f, 0f, 0f, 0.45f);
+            GUI.DrawTexture(new Rect(panel.x + 12f, footerY - 4f, panel.width - 24f, 42f), Texture2D.whiteTexture);
+            GUI.color = footer;
+
+            GUI.Label(new Rect(panel.x + 24f, footerY, panel.width - 48f, 18f),
+                "Live values, read from the running game. Nothing here is editable.", _hint);
+            GUI.Label(new Rect(panel.x + 24f, footerY + 17f, panel.width - 48f, 18f),
+                "D-pad / left stick: scroll    B: back    L3: slow-mo    F8: close", _hint);
+        }
+
         private float ComputeContentHeight()
         {
             return _rows.Count * RowHeight + SectionHeight * 4f + 12f;
@@ -502,7 +627,7 @@ namespace SilksongAssist
             float controlsRight = rect.x + contentWidth - 8f;
             float resetX = controlsRight - 58f;
 
-            if (GUI.Button(new Rect(resetX, rect.y + 16f, 58f, 32f), "reset", _button))
+            if (!(_rows[index] is ActionRow) && GUI.Button(new Rect(resetX, rect.y + 16f, 58f, 32f), "reset", _button))
             {
                 _selected = index;
                 _rows[index].Reset();
@@ -536,6 +661,14 @@ namespace SilksongAssist
                     {
                         _selected = index;
                         boolRow.Activate();
+                    }
+                    break;
+
+                case ActionRow actionRow:
+                    if (GUI.Button(new Rect(resetX - 112f, rect.y + 16f, 104f, 32f), "open", _button))
+                    {
+                        _selected = index;
+                        actionRow.Activate();
                     }
                     break;
             }
@@ -699,6 +832,38 @@ namespace SilksongAssist
             public override void Reset()
             {
                 _entry.Value = (bool)_entry.DefaultValue;
+            }
+        }
+
+        private sealed class ActionRow : Row
+        {
+            private readonly Action _action;
+
+            public ActionRow(string name, string description, Action action)
+                : base(name, description)
+            {
+                _action = action;
+            }
+
+            public override bool SupportsToggle => false;
+
+            public override bool IsOn => false;
+
+            public override void ToggleOnOff()
+            {
+            }
+
+            public override void Adjust(int direction)
+            {
+            }
+
+            public override void Activate()
+            {
+                _action();
+            }
+
+            public override void Reset()
+            {
             }
         }
     }
