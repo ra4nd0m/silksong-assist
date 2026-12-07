@@ -9,15 +9,24 @@ namespace SilksongAssist
     /// <summary>
     /// Enemy projectiles are recognised by carrying a DamageHero while having no
     /// HealthManager of their own. They are slowed by scaling the launch velocity
-    /// by k and gravity by k^2, which keeps the arc's shape and reach and only
-    /// stretches the flight time.
+    /// by k and gravity by k^2, which keeps the arc's shape and only stretches the
+    /// flight time. Every tracked body keeps its original gravity so pooled reuse
+    /// and disabling the feature restore it cleanly.
     /// </summary>
     internal static class ProjectileSlow
     {
-        internal static readonly HashSet<int> Patched = new HashSet<int>();
+        private sealed class Entry
+        {
+            public GameObject Body;
+            public Rigidbody2D Rigidbody;
+            public float BaseGravity;
+            public Vector2 LastWritten;
+            public bool Active;
+            public bool GravityScaled;
+        }
 
-        private static readonly Dictionary<int, Vector2> LastApplied = new Dictionary<int, Vector2>();
-        private static readonly HashSet<int> GravityScaled = new HashSet<int>();
+        private static readonly Dictionary<int, Entry> Entries = new Dictionary<int, Entry>();
+        internal static readonly HashSet<int> Patched = new HashSet<int>();
 
         internal static void Apply(GameObject go)
         {
@@ -49,25 +58,65 @@ namespace SilksongAssist
             }
 
             int id = body.GetInstanceID();
+            if (!Entries.TryGetValue(id, out Entry entry) || entry.Body != body.gameObject)
+            {
+                entry = new Entry { Body = body.gameObject, Rigidbody = body, BaseGravity = body.gravityScale };
+                Entries[id] = entry;
+            }
+
+            if (!body.gameObject.activeInHierarchy)
+            {
+                entry.Active = false;
+                return;
+            }
+
+            if (!entry.Active)
+            {
+                // Fresh launch, including a pooled object coming back into use.
+                entry.Active = true;
+                entry.GravityScaled = false;
+                entry.LastWritten = body.linearVelocity;
+                if (body.gravityScale != entry.BaseGravity)
+                {
+                    body.gravityScale = entry.BaseGravity;
+                }
+            }
+
             Vector2 velocity = body.linearVelocity;
 
             // Some FSM actions re-apply their velocity every frame, and some read
             // the current velocity as their base. Only scale values we have not
             // produced ourselves, or the speed decays frame after frame.
-            if (LastApplied.TryGetValue(id, out Vector2 previous)
-                && (velocity - previous).sqrMagnitude < 0.0001f)
+            if ((velocity - entry.LastWritten).sqrMagnitude < 0.0001f)
             {
                 return;
             }
 
             body.linearVelocity = velocity * mult;
-            LastApplied[id] = body.linearVelocity;
-            Patched.Add(id);
+            entry.LastWritten = body.linearVelocity;
 
-            if (GravityScaled.Add(id))
+            if (!entry.GravityScaled)
             {
-                body.gravityScale *= mult * mult;
+                entry.GravityScaled = true;
+                body.gravityScale = entry.BaseGravity * mult * mult;
             }
+
+            Patched.Add(id);
+        }
+
+        /// <summary>Restores original gravity and forgets everything we touched.</summary>
+        internal static void RestoreAll()
+        {
+            foreach (Entry entry in Entries.Values)
+            {
+                if (entry.Rigidbody != null && entry.GravityScaled)
+                {
+                    entry.Rigidbody.gravityScale = entry.BaseGravity;
+                }
+            }
+
+            Entries.Clear();
+            Patched.Clear();
         }
     }
 
@@ -111,7 +160,8 @@ namespace SilksongAssist
 
     /// <summary>
     /// Drops a configurable share of enemy projectile spawns outright, so a volley
-    /// becomes readable instead of a wall. Non-projectile spawns are untouched.
+    /// becomes readable instead of a wall. The suppressed action still finishes, so
+    /// its FSM does not wait for a completion that will never arrive.
     /// </summary>
     internal static class ProjectileDensity
     {
@@ -156,7 +206,13 @@ namespace SilksongAssist
     {
         private static bool Prefix(SpawnObjectFromGlobalPool __instance)
         {
-            return ProjectileDensity.AllowSpawn(__instance.gameObject == null ? null : __instance.gameObject.Value);
+            if (ProjectileDensity.AllowSpawn(__instance.gameObject == null ? null : __instance.gameObject.Value))
+            {
+                return true;
+            }
+
+            __instance.Finish();
+            return false;
         }
     }
 
@@ -165,7 +221,13 @@ namespace SilksongAssist
     {
         private static bool Prefix(SpawnObjectFromGlobalPoolV2 __instance)
         {
-            return ProjectileDensity.AllowSpawn(__instance.gameObject == null ? null : __instance.gameObject.Value);
+            if (ProjectileDensity.AllowSpawn(__instance.gameObject == null ? null : __instance.gameObject.Value))
+            {
+                return true;
+            }
+
+            __instance.Finish();
+            return false;
         }
     }
 }

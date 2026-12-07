@@ -88,13 +88,19 @@ namespace SilksongAssist
             }
         }
 
+        private bool _warnedMissing;
+
         private void Load()
         {
-            _loaded = true;
             string path = Path.Combine(Paths.PluginPath, "collectibles.json");
             if (!File.Exists(path))
             {
-                AssistPlugin.Log.LogWarning($"Map markers: {path} missing");
+                if (!_warnedMissing)
+                {
+                    _warnedMissing = true;
+                    AssistPlugin.Log.LogWarning($"Map markers: {path} missing (will retry)");
+                }
+
                 return;
             }
 
@@ -118,10 +124,12 @@ namespace SilksongAssist
                     );
                 }
 
+                _loaded = true;
                 AssistPlugin.Log.LogInfo($"Map markers: {_placements.Count} placements loaded");
             }
             catch (Exception exception)
             {
+                _placements.Clear();
                 AssistPlugin.Log.LogError($"Map markers failed to load: {exception.Message}");
             }
         }

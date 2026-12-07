@@ -17,7 +17,8 @@ namespace SilksongAssist
 
         private readonly HashSet<PlayMakerFSM> _scanned = new HashSet<PlayMakerFSM>();
         private readonly List<KeyValuePair<FsmFloat, float>> _targets = new List<KeyValuePair<FsmFloat, float>>();
-        private float _applied = -1f;
+        private float _lastMultiplier = -1f;
+        private int _lastCount = -1;
         private float _timer;
 
         private void Update()
@@ -102,11 +103,9 @@ namespace SilksongAssist
             float mult = AssistPlugin.EnableRecoveryDelay.Value
                 ? Mathf.Clamp(AssistPlugin.RecoveryDelayMultiplier.Value, 1f, 4f)
                 : 1f;
-            if (Mathf.Approximately(mult, _applied))
-            {
-                return;
-            }
 
+            // Reapply every scan: enemies discovered after the first pass must get
+            // the current multiplier too, and disabling restores the base values.
             foreach (KeyValuePair<FsmFloat, float> target in _targets)
             {
                 if (target.Key != null)
@@ -115,11 +114,14 @@ namespace SilksongAssist
                 }
             }
 
-            _applied = mult;
-
-            if (_targets.Count > 0)
+            if (_targets.Count != _lastCount || !Mathf.Approximately(mult, _lastMultiplier))
             {
-                AssistPlugin.Log.LogInfo($"Enemy spacing: {_targets.Count} waits scaled x{mult:0.00}");
+                _lastCount = _targets.Count;
+                _lastMultiplier = mult;
+                if (_targets.Count > 0)
+                {
+                    AssistPlugin.Log.LogInfo($"Enemy spacing: {_targets.Count} waits scaled x{mult:0.00}");
+                }
             }
         }
     }

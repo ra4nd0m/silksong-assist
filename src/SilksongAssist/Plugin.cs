@@ -55,7 +55,7 @@ namespace SilksongAssist
 
             DamageTakenMultiplier = Config.Bind(
                 "Combat", "DamageTakenMultiplier", 1f,
-                "Scales damage Hornet takes from enemy attacks. 1 = vanilla, 0.5 halves it. Individual hits are rounded down but never below 1 unless you set 0.");
+                "Scales damage Hornet takes from enemy attacks. 1 = vanilla, 0.5 halves it. Fractions round up to at least 1 mask, so 1-damage hits stay 1 until you set 0.");
 
             ImmuneToContact = Config.Bind(
                 "Combat", "ImmuneToContactDamage", true,
@@ -180,7 +180,6 @@ namespace SilksongAssist
 
         private static void Verify(Type type, string methodName, int parameterCount)
         {
-            Harmony harmony = new Harmony(PluginGuid);
             bool found = false;
 
             foreach (MethodInfo method in type.GetMethods(BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic))
@@ -191,7 +190,7 @@ namespace SilksongAssist
                 }
 
                 Patches info = Harmony.GetPatchInfo(method);
-                bool attached = info != null && (info.Prefixes.Count > 0 || info.Postfixes.Count > 0);
+                bool attached = OwnedByUs(info);
                 found |= attached;
                 Log.Log(attached ? LogLevel.Info : LogLevel.Error, $"{type.Name}.{method.Name}: {(attached ? "patched" : "NOT patched")}");
             }
@@ -200,6 +199,32 @@ namespace SilksongAssist
             {
                 Log.LogError($"Could not patch {type.Name}.{methodName} — game version mismatch?");
             }
+        }
+
+        private static bool OwnedByUs(Patches info)
+        {
+            if (info == null)
+            {
+                return false;
+            }
+
+            foreach (Patch patch in info.Prefixes)
+            {
+                if (patch.owner == PluginGuid)
+                {
+                    return true;
+                }
+            }
+
+            foreach (Patch patch in info.Postfixes)
+            {
+                if (patch.owner == PluginGuid)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
     }
 

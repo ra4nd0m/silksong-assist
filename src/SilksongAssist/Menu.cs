@@ -279,12 +279,26 @@ namespace SilksongAssist
             AssistPlugin.Log.LogInfo("Menu opened");
         }
 
-        private static void SetGameInputEnabled(bool enabled)
+        private bool? _previousInputEnabled;
+
+        private void SetGameInputEnabled(bool enabled)
         {
             InputHandler handler = InputHandler.Instance;
-            if (handler != null && handler.inputActions != null)
+            if (handler == null || handler.inputActions == null)
             {
-                handler.inputActions.Enabled = enabled;
+                return;
+            }
+
+            if (!enabled)
+            {
+                // Remember the prior state so another menu or mod is not overridden.
+                _previousInputEnabled ??= handler.inputActions.Enabled;
+                handler.inputActions.Enabled = false;
+            }
+            else
+            {
+                handler.inputActions.Enabled = _previousInputEnabled ?? true;
+                _previousInputEnabled = null;
             }
         }
 

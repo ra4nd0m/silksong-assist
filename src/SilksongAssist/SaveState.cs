@@ -78,6 +78,26 @@ namespace SilksongAssist
                 return null;
             }
 
+            // Prefer the slot the game currently has loaded; "newest file" can be a
+            // different character entirely when several save slots exist.
+            int slot = 0;
+            if (GameManager.instance != null)
+            {
+                slot = GameManager.instance.profileID;
+            }
+
+            if (slot > 0)
+            {
+                string expected = slot == 0 ? "user.dat" : $"user{slot}.dat";
+                foreach (string path in Directory.EnumerateFiles(root, expected, SearchOption.AllDirectories))
+                {
+                    if (string.Equals(Path.GetFileName(path), expected, StringComparison.OrdinalIgnoreCase))
+                    {
+                        return path;
+                    }
+                }
+            }
+
             string newest = null;
             DateTime newestStamp = DateTime.MinValue;
             foreach (string path in Directory.EnumerateFiles(root, "user*.dat", SearchOption.AllDirectories))
