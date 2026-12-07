@@ -15,11 +15,19 @@ import collections
 import glob
 import json
 import os
+import re
 import sys
 
 import UnityPy
 
 UnityPy.config.FALLBACK_UNITY_VERSION = "6000.0.50f1"
+
+GRANT_OBJECT = re.compile(r"(heart piece|silk spool|silk heart)", re.IGNORECASE)
+GRANT_ITEM = {
+    "heart piece": "Mask Shard",
+    "silk spool": "Spool Fragment",
+    "silk heart": "Silk Heart",
+}
 
 GAME_DATA = os.environ.get(
     "SILKSONG_DATA",
@@ -174,6 +182,52 @@ def scan_scene(path, script_index, asset_index):
                 "item": item_name,
                 "itemClass": item_class,
                 "pickupClass": cls,
+                "x": round(position[0], 3),
+                "y": round(position[1], 3),
+            }
+        )
+
+    # Mask shards, spool fragments and silk hearts are not item pickups: they are
+    # hovering sprites whose FSM grants the upgrade. Their GameObject name is the
+    # persistent ID the save uses ("Heart Piece", "Silk Spool", "Silk Heart").
+    seen = {(record["id"], record["x"], record["y"]) for record in records}
+    for obj in env.objects:
+        if obj.type.name != "MonoBehaviour":
+            continue
+        try:
+            tree = obj.read_typetree()
+        except Exception:  # noqa: BLE001
+            continue
+        if not isinstance(tree.get("fsm"), dict):
+            continue
+
+        go_obj = objs.get((tree.get("m_GameObject") or {}).get("m_PathID"))
+        if go_obj is None:
+            continue
+        try:
+            go_tree = go_obj.read_typetree()
+        except Exception:  # noqa: BLE001
+            continue
+
+        name = go_tree.get("m_Name", "")
+        if not GRANT_OBJECT.search(name):
+            continue
+        if re.search(r"memory|return|marker|control|audio|effect|particle", name, re.IGNORECASE):
+            continue
+
+        position = world_position(go_tree, objs)
+        key = (name, round(position[0], 3), round(position[1], 3))
+        if key in seen:
+            continue
+        seen.add(key)
+
+        records.append(
+            {
+                "scene": scene,
+                "id": name,
+                "item": GRANT_ITEM.get(GRANT_OBJECT.search(name).group(1).lower(), name),
+                "itemClass": "FsmGrant",
+                "pickupClass": "FsmGrant",
                 "x": round(position[0], 3),
                 "y": round(position[1], 3),
             }
