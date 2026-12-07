@@ -21,6 +21,8 @@ namespace SilksongAssist
         private TimeManager.TimeControlInstance _freeze;
         private Vector2 _scroll;
         private int _selected;
+        private int _presetsRow;
+        private PresetRow _presetRow;
         private readonly List<Row> _rows = new List<Row>();
         private Rect[] _rowRects = new Rect[0];
         private KeyCode _menuKey = KeyCode.F8;
@@ -41,10 +43,10 @@ namespace SilksongAssist
         }
 
         private readonly List<VisibleEntry> _visible = new List<VisibleEntry>();
-        private readonly bool[] _collapsed = new bool[5];
+        private readonly bool[] _collapsed = new bool[6];
         private static readonly string[] SectionTitles =
         {
-            "Combat", "Quality of life", "Map", "Slow motion", "Debug"
+            "Combat", "Quality of life", "Map", "Slow motion", "Debug", "Presets"
         };
 
         private bool _codexOpen;
@@ -245,6 +247,16 @@ namespace SilksongAssist
                 "Damage, cost and effects for every tool, plus your current nail and crest.",
                 OpenCodex));
 
+            _presetsRow = _rows.Count;
+            _rows.Add(new ActionRow("Save preset",
+                "Writes every current setting to a new JSON file in plugins/presets.",
+                SavePreset));
+            _presetRow = new PresetRow("Load preset",
+                "Left/right picks a file in plugins/presets; A applies it.",
+                PresetStore.Files,
+                PresetStore.Load);
+            _rows.Add(_presetRow);
+
             RebuildVisible();
         }
 
@@ -255,7 +267,7 @@ namespace SilksongAssist
         private void RebuildVisible()
         {
             _visible.Clear();
-            int[] starts = { 0, QolRow, MapRow, SlowMoRow, DebugRow };
+            int[] starts = { 0, QolRow, MapRow, SlowMoRow, DebugRow, _presetsRow };
 
             for (int s = 0; s < starts.Length; s++)
             {
@@ -298,6 +310,12 @@ namespace SilksongAssist
             _codexSelected = 0;
             _codexScroll = Vector2.zero;
             _codexOpen = true;
+        }
+
+        private void SavePreset()
+        {
+            PresetStore.Save();
+            _presetRow?.Reset();
         }
 
         private void NavigateCodex(int vertical)
@@ -1207,6 +1225,14 @@ namespace SilksongAssist
                         actionRow.Activate();
                     }
                     break;
+
+                case PresetRow presetRow:
+                    if (LineButton(new Rect(resetX - 200f * k - 8f * k, ctrlY, 200f * k, ctrlH), presetRow.Current, _button))
+                    {
+                        _selected = index;
+                        presetRow.Activate();
+                    }
+                    break;
             }
         }
 
@@ -1389,6 +1415,58 @@ namespace SilksongAssist
             public override void Reset()
             {
                 _entry.Value = (bool)_entry.DefaultValue;
+            }
+        }
+
+        private sealed class PresetRow : Row
+        {
+            private readonly Func<List<string>> _files;
+            private readonly Func<string, bool> _load;
+            private List<string> _list;
+            private int _index;
+
+            public PresetRow(string name, string description, Func<List<string>> files, Func<string, bool> load)
+                : base(name, description)
+            {
+                _files = files;
+                _load = load;
+                Reset();
+            }
+
+            public string Current => _list == null || _list.Count == 0
+                ? "no presets yet"
+                : System.IO.Path.GetFileNameWithoutExtension(_list[_index]);
+
+            public override bool SupportsToggle => false;
+
+            public override bool IsOn => false;
+
+            public override void ToggleOnOff()
+            {
+            }
+
+            public override void Adjust(int direction)
+            {
+                if (_list == null || _list.Count == 0)
+                {
+                    return;
+                }
+
+                _index = (_index + direction + _list.Count) % _list.Count;
+            }
+
+            public override void Activate()
+            {
+                if (_list != null && _list.Count > 0)
+                {
+                    _load(_list[_index]);
+                }
+            }
+
+            public override void Reset()
+            {
+                _list = _files();
+                _index = 0;
             }
         }
 

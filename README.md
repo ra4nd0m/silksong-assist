@@ -70,6 +70,10 @@ Each one is a separate switch.
 **Collapsible sections** - every section header can be folded, so a short list of
 the parts you care about stays reachable without scrolling past the rest.
 
+**Presets** - Save preset writes every current value to a JSON file in
+`plugins/presets`. Load preset cycles that folder with left/right and applies the
+chosen file with A, so a set of settings can be swapped or shared as one file.
+
 **Tool codex** - a read-only page in the menu listing every tool's damage, damage
 effects (shredding, spearing, searing), poison and zap ticks, silk cost, cooldown
 and capacity, plus your current nail damage, crest and equipped tools. Values are
