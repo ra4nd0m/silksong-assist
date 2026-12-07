@@ -1,0 +1,140 @@
+using GlobalEnums;
+using HarmonyLib;
+using UnityEngine;
+
+namespace SilksongAssist
+{
+    [HarmonyPatch(typeof(HeroController), nameof(HeroController.TakeDamage))]
+    internal static class HeroTakeDamagePatch
+    {
+        private static bool Prefix(GameObject go, ref int damageAmount, HazardType hazardType)
+        {
+            // Body contact: the damaging object belongs to an enemy that can also be hit back.
+            if (AssistPlugin.ImmuneToContact.Value
+                && hazardType == HazardType.ENEMY
+                && go != null
+                && go.GetComponentInParent<HealthManager>() != null)
+            {
+                return false;
+            }
+
+            if (!AssistPlugin.AffectsPlatformingHazards.Value && IsPlatformingHazard(hazardType))
+            {
+                return true;
+            }
+
+            float mult = Mathf.Clamp(AssistPlugin.DamageTakenMultiplier.Value, 0f, 1f);
+            if (mult >= 1f)
+            {
+                return true;
+            }
+
+            damageAmount = ScaleDamage(damageAmount, mult);
+            return true;
+        }
+
+        internal static int ScaleDamage(int amount, float mult)
+        {
+            if (amount <= 0)
+            {
+                return amount;
+            }
+
+            if (mult <= 0f)
+            {
+                return 0;
+            }
+
+            return Mathf.Max(1, Mathf.CeilToInt(amount * mult));
+        }
+
+        private static bool IsPlatformingHazard(HazardType hazardType)
+        {
+            switch (hazardType)
+            {
+                case HazardType.SPIKES:
+                case HazardType.ACID:
+                case HazardType.LAVA:
+                case HazardType.COAL:
+                case HazardType.COAL_SPIKES:
+                case HazardType.ZAP:
+                case HazardType.STEAM:
+                case HazardType.SINK:
+                    return true;
+                default:
+                    return false;
+            }
+        }
+    }
+
+    [HarmonyPatch(typeof(HeroController), "StartInvulnerable")]
+    internal static class HeroInvulnerabilityPatch
+    {
+        private static void Prefix(ref float duration)
+        {
+            float mult = Mathf.Max(1f, AssistPlugin.InvulnerabilityMultiplier.Value);
+            duration *= mult;
+        }
+    }
+
+    [HarmonyPatch(typeof(HealthManager), nameof(HealthManager.Hit))]
+    internal static class EnemyDamagePatch
+    {
+        private static void Prefix(ref HitInstance hitInstance)
+        {
+            float mult = AssistPlugin.EnemyDamageMultiplier.Value;
+            if (Mathf.Approximately(mult, 1f) || hitInstance.DamageDealt <= 0)
+            {
+                return;
+            }
+
+            hitInstance.DamageDealt = Mathf.Max(1, Mathf.RoundToInt(hitInstance.DamageDealt * Mathf.Max(0.05f, mult)));
+        }
+    }
+
+    // The menu lives on Start + Select, but the game binds Start to pause and
+    // Select to the inventory. Swallow both while the combo is held or the menu is up.
+    internal static class Suppression
+    {
+        internal static bool Active => AssistMenu.OpenForPatches || AssistMenu.ComboHeld;
+    }
+
+    [HarmonyPatch(typeof(GameManager), "PauseGameToggle")]
+    internal static class PauseSuppressionPatch
+    {
+        private static bool Prefix()
+        {
+            return !Suppression.Active;
+        }
+    }
+
+    [HarmonyPatch(typeof(InventoryPaneInput), nameof(InventoryPaneInput.GetInventoryButtonPressed))]
+    internal static class InventoryButtonSuppressionPatch
+    {
+        private static bool Prefix(ref InventoryPaneList.PaneTypes __result)
+        {
+            if (!Suppression.Active)
+            {
+                return true;
+            }
+
+            __result = InventoryPaneList.PaneTypes.None;
+            return false;
+        }
+    }
+
+    [HarmonyPatch(typeof(InventoryPaneInput), nameof(InventoryPaneInput.GetInventoryInputPressed))]
+    internal static class InventoryInputSuppressionPatch
+    {
+        private static bool Prefix(ref InventoryPaneList.PaneTypes __result)
+        {
+            if (!Suppression.Active)
+            {
+                return true;
+            }
+
+            __result = InventoryPaneList.PaneTypes.None;
+            return false;
+        }
+    }
+}

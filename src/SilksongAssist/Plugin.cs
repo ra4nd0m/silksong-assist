@@ -1,0 +1,194 @@
+using System;
+using System.Reflection;
+using BepInEx;
+using BepInEx.Configuration;
+using BepInEx.Logging;
+using HarmonyLib;
+using InControl;
+using UnityEngine;
+
+namespace SilksongAssist
+{
+    [BepInPlugin(PluginGuid, "Silksong Assist", "0.1.0")]
+    public class AssistPlugin : BaseUnityPlugin
+    {
+        public const string PluginGuid = "elena.silksong.assist";
+
+        internal static AssistPlugin Instance;
+        internal static ManualLogSource Log;
+
+        internal static ConfigEntry<float> DamageTakenMultiplier;
+        internal static ConfigEntry<bool> ImmuneToContact;
+        internal static ConfigEntry<bool> AffectsPlatformingHazards;
+        internal static ConfigEntry<float> InvulnerabilityMultiplier;
+        internal static ConfigEntry<float> EnemyDamageMultiplier;
+        internal static ConfigEntry<string> SlowMoKeyName;
+        internal static ConfigEntry<float> SlowMoFactor;
+        internal static ConfigEntry<string> MenuKeyName;
+
+        private void Awake()
+        {
+            Instance = this;
+            Log = Logger;
+
+            DamageTakenMultiplier = Config.Bind(
+                "Combat", "DamageTakenMultiplier", 1f,
+                "Scales damage Hornet takes from enemy attacks. 1 = vanilla, 0.5 halves it. Individual hits are rounded down but never below 1 unless you set 0.");
+
+            ImmuneToContact = Config.Bind(
+                "Combat", "ImmuneToContactDamage", true,
+                "Touching an enemy body does nothing. Attacks that come from separate attack objects still hurt.");
+
+            AffectsPlatformingHazards = Config.Bind(
+                "Combat", "AffectsPlatformingHazards", false,
+                "Apply DamageTakenMultiplier to spikes, acid, lava, steam and the like too. Off keeps platforming exactly as vanilla.");
+
+            InvulnerabilityMultiplier = Config.Bind(
+                "Combat", "InvulnerabilityMultiplier", 2f,
+                "Scales the invincibility window after a hit. This is the main forgiveness knob: 2 means twice as long to recover and reposition.");
+
+            EnemyDamageMultiplier = Config.Bind(
+                "Combat", "EnemyDamageMultiplier", 1f,
+                "Scales the damage Hornet deals to enemies. Raising it clears crowded waves faster.");
+
+            SlowMoKeyName = Config.Bind(
+                "SlowMo", "Hotkey", "F9",
+                "Key that toggles slow motion. Any UnityEngine.KeyCode name, e.g. F9, LeftAlt, CapsLock.");
+
+            SlowMoFactor = Config.Bind(
+                "SlowMo", "Factor", 0.5f,
+                "Time scale while slow motion is on. 0.5 = half speed.");
+
+            MenuKeyName = Config.Bind(
+                "Menu", "Hotkey", "F8",
+                "Key that opens the in-game menu. Any UnityEngine.KeyCode name.");
+
+            new Harmony(PluginGuid).PatchAll(Assembly.GetExecutingAssembly());
+            gameObject.AddComponent<AssistBehaviour>();
+            gameObject.AddComponent<AssistMenu>();
+
+            VerifyPatches();
+
+            Log.LogInfo($"Silksong Assist loaded. i-frames x{InvulnerabilityMultiplier.Value}, contact immunity {ImmuneToContact.Value}, slow-mo {SlowMoKeyName.Value} @ {SlowMoFactor.Value}");
+        }
+
+        private static void VerifyPatches()
+        {
+            Verify(typeof(HeroController), "TakeDamage", 5);
+            Verify(typeof(HeroController), "StartInvulnerable", 1);
+            Verify(typeof(HealthManager), "Hit", 1);
+            Verify(typeof(GameManager), "PauseGameToggle", 1);
+            Verify(typeof(InventoryPaneInput), "GetInventoryButtonPressed", 1);
+            Verify(typeof(InventoryPaneInput), "GetInventoryInputPressed", 1);
+        }
+
+        private static void Verify(Type type, string methodName, int parameterCount)
+        {
+            Harmony harmony = new Harmony(PluginGuid);
+            bool found = false;
+
+            foreach (MethodInfo method in type.GetMethods(BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic))
+            {
+                if (method.Name != methodName || method.GetParameters().Length != parameterCount)
+                {
+                    continue;
+                }
+
+                Patches info = Harmony.GetPatchInfo(method);
+                bool attached = info != null && (info.Prefixes.Count > 0 || info.Postfixes.Count > 0);
+                found |= attached;
+                Log.Log(attached ? LogLevel.Info : LogLevel.Error, $"{type.Name}.{method.Name}: {(attached ? "patched" : "NOT patched")}");
+            }
+
+            if (!found)
+            {
+                Log.LogError($"Could not patch {type.Name}.{methodName} — game version mismatch?");
+            }
+        }
+    }
+
+    internal class AssistBehaviour : MonoBehaviour
+    {
+        private TimeManager.TimeControlInstance _slowMo;
+        private KeyCode _slowMoKey = KeyCode.F8;
+
+        private void Awake()
+        {
+            _slowMoKey = ParseKey(AssistPlugin.SlowMoKeyName.Value);
+            AssistPlugin.SlowMoKeyName.SettingChanged += (_, __) => _slowMoKey = ParseKey(AssistPlugin.SlowMoKeyName.Value);
+        }
+
+        private void OnDestroy()
+        {
+            ReleaseSlowMo();
+        }
+
+        private void Update()
+        {
+            if (Input.GetKeyDown(_slowMoKey))
+            {
+                ToggleSlowMo();
+            }
+
+            if (!AssistMenu.OpenForPatches && Gamepad.Pressed(InputControlType.LeftStickButton))
+            {
+                ToggleSlowMo();
+            }
+
+            // Keep an active slow-mo in sync with the configured factor.
+            if (_slowMo != null)
+            {
+                float target = Mathf.Clamp(AssistPlugin.SlowMoFactor.Value, 0.05f, 1f);
+                if (!Mathf.Approximately(_currentFactor, target))
+                {
+                    ReleaseSlowMo();
+                    ApplySlowMo();
+                }
+            }
+        }
+
+        private float _currentFactor = 1f;
+
+        private void ToggleSlowMo()
+        {
+            if (_slowMo == null)
+            {
+                ApplySlowMo();
+            }
+            else
+            {
+                ReleaseSlowMo();
+            }
+        }
+
+        private void ApplySlowMo()
+        {
+            _currentFactor = Mathf.Clamp(AssistPlugin.SlowMoFactor.Value, 0.05f, 1f);
+            _slowMo = TimeManager.CreateTimeControl(_currentFactor);
+            AssistPlugin.Log.LogInfo($"Slow motion on ({_currentFactor})");
+        }
+
+        private void ReleaseSlowMo()
+        {
+            if (_slowMo == null)
+            {
+                return;
+            }
+
+            _slowMo.Release();
+            _slowMo = null;
+            AssistPlugin.Log.LogInfo("Slow motion off");
+        }
+
+        private static KeyCode ParseKey(string name)
+        {
+            if (!string.IsNullOrWhiteSpace(name) && Enum.TryParse(name.Trim(), true, out KeyCode key))
+            {
+                return key;
+            }
+
+            AssistPlugin.Log.LogWarning($"Unknown key '{name}', falling back to F8");
+            return KeyCode.F8;
+        }
+    }
+}
