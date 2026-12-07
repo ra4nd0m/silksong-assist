@@ -50,6 +50,8 @@ namespace SilksongAssist
         private GUIStyle _footerText;
         private readonly Dictionary<string, Texture2D> _prompts = new Dictionary<string, Texture2D>();
         private bool _promptsLoaded;
+        private UIButtonSkins _skins;
+        private float _skinsRetryAt;
         private GUIStyle _value;
         private GUIStyle _button;
         private GUIStyle _toggleOn;
@@ -570,27 +572,35 @@ namespace SilksongAssist
             float k = _styleScale <= 0f ? 1f : _styleScale;
             float x = panel.x + 24f;
             float icon = lineHeight * 0.95f;
-            bool glyphs = UsePlayStationGlyphs();
+            bool ps = UsePlayStationGlyphs();
 
             for (int i = 0; i + 1 < parts.Length; i += 2)
             {
                 string key = parts[i];
                 string text = parts[i + 1];
 
-                if (key.Length > 0 && glyphs && _prompts.TryGetValue(key, out Texture2D texture) && texture != null)
+                if (key.Length > 0)
                 {
-                    GUI.DrawTexture(new Rect(x, y, icon, icon), texture, ScaleMode.ScaleToFit, true);
-                    x += icon + 5f * k;
-                }
-                else if (key.Length > 0)
-                {
-                    // Xbox pads get their own letters; the bundle only ships
-                    // PlayStation shapes.
-                    GUIStyle keyStyle = _footerText ?? _hint;
-                    string label = key.ToUpperInvariant();
-                    float keyWidth = keyStyle.CalcSize(new GUIContent(label)).x;
-                    GUI.Label(new Rect(x, y, keyWidth + 4f, lineHeight), label, _footerText);
-                    x += keyWidth + 5f * k;
+                    Sprite sprite = PromptSprite(key);
+                    if (sprite != null)
+                    {
+                        DrawSprite(new Rect(x, y, icon, icon), sprite);
+                        x += icon + 5f * k;
+                    }
+                    else if (ps && _prompts.TryGetValue(key, out Texture2D texture) && texture != null)
+                    {
+                        GUI.DrawTexture(new Rect(x, y, icon, icon), texture, ScaleMode.ScaleToFit, true);
+                        x += icon + 5f * k;
+                    }
+                    else
+                    {
+                        // No sprite from the game: fall back to the letter itself.
+                        GUIStyle keyStyle = _footerText ?? _hint;
+                        string label = key.ToUpperInvariant();
+                        float keyWidth = keyStyle.CalcSize(new GUIContent(label)).x;
+                        GUI.Label(new Rect(x, y, keyWidth + 4f, lineHeight), label, _footerText);
+                        x += keyWidth + 5f * k;
+                    }
                 }
 
                 GUIStyle style = _footerText ?? _hint;
@@ -598,6 +608,85 @@ namespace SilksongAssist
                 GUI.Label(new Rect(x, y, width + 4f, lineHeight), text, style);
                 x += width + 16f * k;
             }
+        }
+
+        /// <summary>
+        /// The game's own prompt sprites: universal letters for Xbox-style pads,
+        /// the PS4 set when a Sony pad is active. Read off the live component so
+        /// we never ship glyphs ourselves.
+        /// </summary>
+        private Sprite PromptSprite(string key)
+        {
+            UIButtonSkins skins = Skins();
+            if (skins == null)
+            {
+                return null;
+            }
+
+            bool ps = UsePlayStationGlyphs();
+            switch (key)
+            {
+                case "a":
+                    return ps ? skins.ps4x : skins.a;
+                case "b":
+                    return ps ? skins.ps4circle : skins.b;
+                case "x":
+                    return ps ? skins.ps4square : skins.x;
+                case "y":
+                    return ps ? skins.ps4triangle : skins.y;
+                default:
+                    return null;
+            }
+        }
+
+        private UIButtonSkins Skins()
+        {
+            if (_skins != null)
+            {
+                return _skins;
+            }
+
+            if (Time.unscaledTime < _skinsRetryAt)
+            {
+                return null;
+            }
+
+            _skinsRetryAt = Time.unscaledTime + 5f;
+            try
+            {
+                foreach (UIButtonSkins skins in Resources.FindObjectsOfTypeAll<UIButtonSkins>())
+                {
+                    if (skins != null)
+                    {
+                        _skins = skins;
+                        break;
+                    }
+                }
+            }
+            catch (Exception error)
+            {
+                AssistPlugin.Log.LogWarning($"Prompt skins unavailable: {error.Message}");
+            }
+
+            return _skins;
+        }
+
+        private static void DrawSprite(Rect rect, Sprite sprite)
+        {
+            Texture texture = sprite == null ? null : sprite.texture;
+            if (texture == null || texture.width <= 0 || texture.height <= 0)
+            {
+                return;
+            }
+
+            Rect source = sprite.textureRect;
+            Rect coords = new Rect(
+                source.x / texture.width,
+                source.y / texture.height,
+                source.width / texture.width,
+                source.height / texture.height);
+
+            GUI.DrawTextureWithTexCoords(rect, texture, coords, true);
         }
 
         private static bool UsePlayStationGlyphs()
