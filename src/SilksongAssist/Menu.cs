@@ -70,7 +70,7 @@ namespace SilksongAssist
                 "Playback speed of anticipation animations. 0.5 = twice as long to react.",
                 AssistPlugin.TelegraphSpeed, 0.2f, 1f, 0.05f, "x", AssistPlugin.EnableTelegraph));
             _rows.Add(new FloatRow("Projectile speed",
-                "Speed of enemy projectiles and thrown attacks. 0.5 = half speed.",
+                "Flight speed; slower shots keep the same arc and reach. 0.5 = half speed.",
                 AssistPlugin.ProjectileSpeed, 0.2f, 1f, 0.05f, "x", AssistPlugin.EnableProjectileSlow));
             _rows.Add(new FloatRow("Projectile density",
                 "Share of enemy projectiles that spawn at all. 1 = every shot, 0.6 = six in ten.",

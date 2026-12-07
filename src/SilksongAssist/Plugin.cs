@@ -81,7 +81,7 @@ namespace SilksongAssist
 
             ProjectileSpeed = Config.Bind(
                 "Combat", "ProjectileSpeed", 0.55f,
-                "Speed multiplier for enemy projectiles and flying attacks. 1 = vanilla, 0.5 = half speed.");
+                "Flight speed for enemy projectiles. Gravity is scaled with it, so the arc keeps its reach and only the flying time grows. 1 = vanilla.");
 
             LogEnemyAnimations = Config.Bind(
                 "Debug", "LogEnemyAnimations", false,
