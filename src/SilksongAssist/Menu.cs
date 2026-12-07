@@ -403,7 +403,9 @@ namespace SilksongAssist
             float textWidth = contentWidth - 350f;
             float textX = rect.x + 12f;
 
-            if (_rows[index].SupportsToggle)
+            // Only value rows get a checkbox: on a plain on/off row the button on
+            // the right already is the switch, and two controls just fight for room.
+            if (_rows[index] is FloatRow && _rows[index].SupportsToggle)
             {
                 bool on = _rows[index].IsOn;
                 bool next = GUI.Toggle(new Rect(rect.x + 10f, rect.y + 24f, 22f, 22f), on, string.Empty);
@@ -422,12 +424,8 @@ namespace SilksongAssist
 
             float controlsRight = rect.x + contentWidth - 8f;
             float resetX = controlsRight - 58f;
-            float plusX = resetX - 44f;
-            float valueX = plusX - 76f;
-            float minusX = valueX - 44f;
 
-            GUIStyle resetStyle = _button;
-            if (GUI.Button(new Rect(resetX, rect.y + 16f, 58f, 32f), "reset", resetStyle))
+            if (GUI.Button(new Rect(resetX, rect.y + 16f, 58f, 32f), "reset", _button))
             {
                 _selected = index;
                 _rows[index].Reset();
@@ -436,6 +434,10 @@ namespace SilksongAssist
             switch (_rows[index])
             {
                 case FloatRow floatRow:
+                    float plusX = resetX - 52f;
+                    float valueX = plusX - 76f;
+                    float minusX = valueX - 44f;
+
                     if (GUI.Button(new Rect(minusX, rect.y + 16f, 40f, 32f), "-", _button))
                     {
                         _selected = index;
@@ -453,7 +455,7 @@ namespace SilksongAssist
 
                 case BoolRow boolRow:
                     GUIStyle toggle = boolRow.Value ? _toggleOn : _toggleOff;
-                    if (GUI.Button(new Rect(plusX, rect.y + 16f, 96f, 32f), boolRow.Value ? "On" : "Off", toggle))
+                    if (GUI.Button(new Rect(resetX - 112f, rect.y + 16f, 104f, 32f), boolRow.Value ? "On" : "Off", toggle))
                     {
                         _selected = index;
                         boolRow.Activate();
