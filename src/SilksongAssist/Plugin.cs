@@ -58,6 +58,7 @@ namespace SilksongAssist
         internal static ConfigEntry<string> SlowMoKeyName;
         internal static ConfigEntry<float> SlowMoFactor;
         internal static ConfigEntry<string> MenuKeyName;
+        internal static ConfigEntry<bool> UseGameFont;
 
         private void Awake()
         {
@@ -191,6 +192,10 @@ namespace SilksongAssist
             MenuKeyName = Config.Bind(
                 "Menu", "Hotkey", "F8",
                 "Key that opens the in-game menu. Any UnityEngine.KeyCode name.");
+
+            UseGameFont = Config.Bind(
+                "Menu", "UseGameFont", true,
+                "Draw the menu with the game's own Trajan font, read from the installed game files.");
 
             new Harmony(PluginGuid).PatchAll(Assembly.GetExecutingAssembly());
             gameObject.AddComponent<AssistBehaviour>();

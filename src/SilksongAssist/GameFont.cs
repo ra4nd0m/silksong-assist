@@ -1,0 +1,119 @@
+using System;
+using System.IO;
+using BepInEx;
+using UnityEngine;
+
+namespace SilksongAssist
+{
+    /// <summary>
+    /// Borrows the game's own Trajan font for the menu. It is read out of the
+    /// player's install at runtime (never shipped), preferring a bundle the game
+    /// has already loaded so we do not duplicate it.
+    /// </summary>
+    internal static class GameFont
+    {
+        private static readonly string[] Candidates = { "TrajanPro-Bold", "TrajanPro-Regular", "Perpetua" };
+
+        private static Font _font;
+        private static bool _tried;
+
+        internal static Font Font
+        {
+            get
+            {
+                if (!_tried)
+                {
+                    _tried = true;
+                    _font = Load();
+                }
+
+                return _font;
+            }
+        }
+
+        private static AssetBundle _bundle;
+
+        private static Font Load()
+        {
+            // Prefer our own copy: Addressables can unload the menu font bundle
+            // when leaving the menus, which would leave the styles pointing at a
+            // destroyed font.
+            string basePath = Path.Combine(
+                Paths.GameRootPath,
+                "Hollow Knight Silksong_Data",
+                "StreamingAssets",
+                "aa",
+                "StandaloneWindows64");
+
+            foreach (string file in new[] { "fonts_assets_english.bundle", "fonts_assets_.bundle" })
+            {
+                string path = Path.Combine(basePath, file);
+                if (!File.Exists(path))
+                {
+                    continue;
+                }
+
+                try
+                {
+                    _bundle = AssetBundle.LoadFromFile(path);
+                    Font font = FromBundle(_bundle);
+                    if (font != null)
+                    {
+                        AssistPlugin.Log.LogInfo($"Menu font: {font.name} ({file})");
+                        return font;
+                    }
+                }
+                catch (Exception error)
+                {
+                    AssistPlugin.Log.LogWarning($"Menu font: could not read {file}: {error.Message}");
+                }
+            }
+
+            try
+            {
+                foreach (AssetBundle bundle in AssetBundle.GetAllLoadedAssetBundles())
+                {
+                    Font font = FromBundle(bundle);
+                    if (font != null)
+                    {
+                        AssistPlugin.Log.LogInfo($"Menu font: {font.name} (loaded bundle)");
+                        return font;
+                    }
+                }
+            }
+            catch (Exception error)
+            {
+                AssistPlugin.Log.LogWarning($"Menu font: loaded-bundle lookup failed: {error.Message}");
+            }
+
+            AssistPlugin.Log.LogWarning("Menu font: game font not found, keeping the default font");
+            return null;
+        }
+
+        private static Font FromBundle(AssetBundle bundle)
+        {
+            if (bundle == null)
+            {
+                return null;
+            }
+
+            foreach (string name in Candidates)
+            {
+                try
+                {
+                    Font font = bundle.LoadAsset<Font>(name);
+                    if (font != null)
+                    {
+                        return font;
+                    }
+                }
+                catch (Exception)
+                {
+                    // Asset not in this bundle.
+                }
+            }
+
+            return null;
+        }
+    }
+}

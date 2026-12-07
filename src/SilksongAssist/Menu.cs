@@ -28,6 +28,7 @@ namespace SilksongAssist
         private float _armedAt;
 
         private bool _codexOpen;
+        private bool _fontApplied;
         private List<ToolCodex.Entry> _codex = new List<ToolCodex.Entry>();
         private Vector2 _codexScroll;
         private int _codexSelected;
@@ -131,6 +132,9 @@ namespace SilksongAssist
             _rows.Add(new BoolRow("Log enemy animations",
                 "Writes every enemy clip and FSM state to the log, for wind-ups that still feel instant.",
                 AssistPlugin.LogEnemyAnimations));
+            _rows.Add(new BoolRow("Game font",
+                "Draw this menu with the game's own Trajan font, read from the installed files.",
+                AssistPlugin.UseGameFont));
             _rows.Add(new ActionRow("Tool codex",
                 "Damage, cost and effects for every tool, plus your current nail and crest.",
                 OpenCodex));
@@ -444,6 +448,13 @@ namespace SilksongAssist
                 return;
             }
 
+            bool wantFont = AssistPlugin.UseGameFont.Value && GameFont.Font != null;
+            if (wantFont != _fontApplied)
+            {
+                _fontApplied = wantFont;
+                _title = null;
+            }
+
             EnsureStyles();
             Cursor.visible = true;
             Cursor.lockState = CursorLockMode.None;
@@ -728,6 +739,20 @@ namespace SilksongAssist
 
             _toggleOff = new GUIStyle(GUI.skin.button) { fontSize = 14 };
             _toggleOff.normal.textColor = new Color(0.85f, 0.4f, 0.4f);
+
+            Font font = _fontApplied ? GameFont.Font : null;
+            if (font != null)
+            {
+                _title.font = font;
+                _subtitle.font = font;
+                _section.font = font;
+                _label.font = font;
+                _hint.font = font;
+                _value.font = font;
+                _button.font = font;
+                _toggleOn.font = font;
+                _toggleOff.font = font;
+            }
         }
 
         private static Texture2D Solid(Color color)
