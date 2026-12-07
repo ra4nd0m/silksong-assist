@@ -54,6 +54,12 @@ excluded.
 **Slow motion** - a toggled time scale via the game's own `TimeManager`, so
 pause and cutscenes keep working.
 
+**Map overlay** - markers on the full map for mask shards, spool fragments,
+memory lockets and mementos, drawn in the same space as the compass. Placement
+data is extracted from the game's own assets; found-state is read live from the
+save file, so collected and uncollected can be shown separately (map-o-matic
+mode). A legend appears while markers are visible.
+
 Out of scope on purpose: threat indicators and instant retry (both add more
 moving parts than they remove), and a global enemy speed multiplier (slow motion
 covers the useful half without desyncing FSM timers).
@@ -91,7 +97,12 @@ menu. Values are kept when a hook's master switch is off.
 | `SlowMo.Hotkey` | F9 | Keyboard key for slow motion. |
 | `SlowMo.Factor` | 0.5 | Time scale while slow motion is on. |
 | `Menu.Hotkey` | F8 | Keyboard key for the menu. |
-| `Debug.LogEnemyAnimations` | false | Log enemy clips, states and projectile components. |
+| `Map.ShowFound` | true | Draw markers for collected collectibles. |
+| `Map.AlsoShowMissing` | false | Also draw uncollected ones (map-o-matic mode). |
+| `Debug.LogEnemyAnimations` | false | Log enemy clips, states, projectile components and map visibility. |
+
+The map overlay needs `collectibles.json` next to the DLL in
+`BepInEx/plugins/`; `tools/export_dataset.py` generates it from a dump.
 
 ## Tools
 
@@ -104,6 +115,21 @@ python tools/scan_assets.py --animations
 python tools/scan_assets.py --fsm --templates
 python tools/scan_assets.py --fsm --scenes    # slow, ~2.4 GB
 ```
+
+`tools/dump_collectibles.py` walks the scene bundles and records every
+collectible with its item, world position and the persistent ID the save uses
+(including FSM-granted mask shards, spool fragments and silk hearts).
+`tools/export_dataset.py` folds that into the runtime `collectibles.json`, and
+`tools/save_state.py` decrypts a save into a readable summary:
+
+```
+python tools/dump_collectibles.py --out F:/silksong_collectibles
+python tools/export_dataset.py --out "<game>/BepInEx/plugins/collectibles.json"
+python tools/save_state.py --save "<save path>" --out state.json
+```
+
+`tools/dump_enemies.py` produces a catalogue of every enemy, hazard and
+projectile with its components and full FSM graph.
 
 ## Build
 
