@@ -200,7 +200,7 @@ namespace SilksongAssist
                 "Draw the menu with the game's own Trajan font, read from the installed game files.");
 
             FontScale = Config.Bind(
-                "Menu", "FontScale", 1.15f,
+                "Menu", "FontScale", 1.35f,
                 "Scales all menu text. 1 = the original sizes.");
 
             new Harmony(PluginGuid).PatchAll(Assembly.GetExecutingAssembly());
