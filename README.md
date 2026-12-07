@@ -21,7 +21,7 @@ menu.
   game input is disabled while it is open.
 - **D-pad / left stick**: move between rows.
 - **Left / Right**: adjust the selected value.
-- **A** (or Enter/Space): toggle a setting, or open the tool codex row.
+- **A** (or Enter/Space): toggle a setting, open the tool codex row, or fold/unfold a section header.
 - **X** (Square), or the row checkbox: turn the selected hook on or off,
   keeping its configured value.
 - **Y** (Triangle) or **R**: reset the selected setting to its default.
@@ -66,6 +66,9 @@ covers `SpriteFlash` and shared-material flash groups.
 single-silk abilities are free, tools can be swapped anywhere, delivery wishes stop
 their failure clock, and the quick map updates on open when you carry the Quill.
 Each one is a separate switch.
+
+**Collapsible sections** - every section header can be folded, so a short list of
+the parts you care about stays reachable without scrolling past the rest.
 
 **Tool codex** - a read-only page in the menu listing every tool's damage, damage
 effects (shredding, spearing, searing), poison and zap ticks, silk cost, cooldown

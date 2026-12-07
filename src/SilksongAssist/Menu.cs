@@ -33,6 +33,20 @@ namespace SilksongAssist
         private bool _padMode;
         private Vector3 _lastMousePosition;
 
+        private struct VisibleEntry
+        {
+            public int Row;
+            public int Section;
+            public bool Header;
+        }
+
+        private readonly List<VisibleEntry> _visible = new List<VisibleEntry>();
+        private readonly bool[] _collapsed = new bool[5];
+        private static readonly string[] SectionTitles =
+        {
+            "Combat", "Quality of life", "Map", "Slow motion", "Debug"
+        };
+
         private bool _codexOpen;
         private bool _fontApplied;
         private float _styleScale = -1f;
@@ -231,7 +245,51 @@ namespace SilksongAssist
                 "Damage, cost and effects for every tool, plus your current nail and crest.",
                 OpenCodex));
 
-            _rowRects = new Rect[_rows.Count];
+            RebuildVisible();
+        }
+
+        /// <summary>
+        /// Flattens sections and their rows into one navigable list. Headers are
+        /// entries too, so a pad can collapse a section without a mouse.
+        /// </summary>
+        private void RebuildVisible()
+        {
+            _visible.Clear();
+            int[] starts = { 0, QolRow, MapRow, SlowMoRow, DebugRow };
+
+            for (int s = 0; s < starts.Length; s++)
+            {
+                int start = starts[s];
+                int end = s + 1 < starts.Length ? starts[s + 1] : _rows.Count;
+                if (start >= _rows.Count || start >= end)
+                {
+                    continue;
+                }
+
+                _visible.Add(new VisibleEntry { Row = start, Section = s, Header = true });
+                if (_collapsed[s])
+                {
+                    continue;
+                }
+
+                for (int r = start; r < end; r++)
+                {
+                    _visible.Add(new VisibleEntry { Row = r, Section = s, Header = false });
+                }
+            }
+
+            _rowRects = new Rect[_visible.Count];
+            if (_selected >= _visible.Count)
+            {
+                _selected = Mathf.Max(0, _visible.Count - 1);
+            }
+        }
+
+        private void ToggleSection(int section)
+        {
+            _collapsed[section] = !_collapsed[section];
+            RebuildVisible();
+            ScrollToSelection();
         }
 
         private void OpenCodex()
@@ -349,17 +407,32 @@ namespace SilksongAssist
                 return;
             }
 
+            if (_visible.Count == 0)
+            {
+                return;
+            }
+
+            VisibleEntry current = _visible[Mathf.Clamp(_selected, 0, _visible.Count - 1)];
+
             if (_navRepeat <= 0f)
             {
                 if (vertical != 0)
                 {
-                    _selected = (_selected + vertical + _rows.Count) % _rows.Count;
+                    _selected = (_selected + vertical + _visible.Count) % _visible.Count;
                     _navRepeat = 0.18f;
                     ScrollToSelection();
                 }
                 else if (horizontal != 0)
                 {
-                    _rows[_selected].Adjust(horizontal);
+                    if (current.Header)
+                    {
+                        ToggleSection(current.Section);
+                    }
+                    else
+                    {
+                        _rows[current.Row].Adjust(horizontal);
+                    }
+
                     _navRepeat = 0.12f;
                     return;
                 }
@@ -370,12 +443,26 @@ namespace SilksongAssist
                 || Input.GetKeyDown(KeyCode.KeypadEnter)
                 || Input.GetKeyDown(KeyCode.Space))
             {
-                _rows[_selected].Activate();
+                if (current.Header)
+                {
+                    ToggleSection(current.Section);
+                }
+                else
+                {
+                    _rows[current.Row].Activate();
+                }
             }
 
             if (Gamepad.Pressed(InputControlType.Action3) || Input.GetKeyDown(KeyCode.X))
             {
-                _rows[_selected].ToggleOnOff();
+                if (current.Header)
+                {
+                    ToggleSection(current.Section);
+                }
+                else
+                {
+                    _rows[current.Row].ToggleOnOff();
+                }
             }
 
             if (Gamepad.Pressed(InputControlType.Action2)
@@ -385,9 +472,10 @@ namespace SilksongAssist
                 Close();
             }
 
-            if (Gamepad.Pressed(InputControlType.Action4) || Input.GetKeyDown(KeyCode.R))
+            if (!current.Header
+                && (Gamepad.Pressed(InputControlType.Action4) || Input.GetKeyDown(KeyCode.R)))
             {
-                _rows[_selected].Reset();
+                _rows[current.Row].Reset();
             }
         }
 
@@ -625,36 +713,19 @@ namespace SilksongAssist
             GUI.BeginGroup(new Rect(0f, -_scroll.y, view.width, _contentHeight));
 
             float y = 0f;
-            for (int i = 0; i < _rows.Count; i++)
+            for (int i = 0; i < _visible.Count; i++)
             {
-                if (i == 0)
+                VisibleEntry entry = _visible[i];
+                if (entry.Header)
                 {
-                    GUI.Label(new Rect(4f, y, view.width - 8f, _sectionHeight), "Combat", _section);
+                    DrawHeader(i, new Rect(4f, y, view.width - 8f, _sectionHeight), view.width - 16f);
                     y += _sectionHeight;
                 }
-                else if (i == SlowMoRow)
+                else
                 {
-                    GUI.Label(new Rect(4f, y, view.width - 8f, _sectionHeight), "Slow motion", _section);
-                    y += _sectionHeight;
+                    DrawRow(i, new Rect(4f, y, view.width - 8f, _rowHeight), view.width - 16f);
+                    y += _rowHeight;
                 }
-                else if (i == QolRow)
-                {
-                    GUI.Label(new Rect(4f, y, view.width - 8f, _sectionHeight), "Quality of life", _section);
-                    y += _sectionHeight;
-                }
-                else if (i == MapRow)
-                {
-                    GUI.Label(new Rect(4f, y, view.width - 8f, _sectionHeight), "Map", _section);
-                    y += _sectionHeight;
-                }
-                else if (i == DebugRow)
-                {
-                    GUI.Label(new Rect(4f, y, view.width - 8f, _sectionHeight), "Debug", _section);
-                    y += _sectionHeight;
-                }
-
-                DrawRow(i, new Rect(4f, y, view.width - 8f, _rowHeight), view.width - 16f);
-                y += _rowHeight;
             }
 
             GUI.EndGroup();
@@ -975,7 +1046,49 @@ namespace SilksongAssist
 
         private float ComputeContentHeight()
         {
-            return _rows.Count * _rowHeight + _sectionHeight * 5f + 12f;
+            float height = 12f;
+            for (int i = 0; i < _visible.Count; i++)
+            {
+                height += _visible[i].Header ? _sectionHeight : _rowHeight;
+            }
+
+            return height;
+        }
+
+        private void DrawHeader(int index, Rect rect, float contentWidth)
+        {
+            _rowRects[index] = rect;
+
+            if (rect.y + rect.height < _scroll.y || rect.y > _scroll.y + _viewport)
+            {
+                return;
+            }
+
+            bool selected = index == _selected;
+            if (!_padMode && rect.Contains(Event.current.mousePosition) && !selected)
+            {
+                _selected = index;
+                selected = true;
+            }
+
+            Color previous = GUI.color;
+            if (selected)
+            {
+                GUI.color = new Color(1f, 1f, 1f, 0.08f);
+                GUI.DrawTexture(rect, Texture2D.whiteTexture);
+            }
+
+            GUI.color = previous;
+
+            bool collapsed = _collapsed[_visible[index].Section];
+            string title = (collapsed ? "+ " : "- ") + SectionTitles[_visible[index].Section];
+            GUI.Label(new Rect(rect.x + 4f, rect.y, contentWidth, rect.height), title, _section);
+
+            if (GUI.Button(rect, GUIContent.none, GUIStyle.none))
+            {
+                _selected = index;
+                ToggleSection(_visible[index].Section);
+            }
         }
 
         private void DrawRow(int index, Rect rect, float contentWidth)
@@ -1015,14 +1128,14 @@ namespace SilksongAssist
 
             // Only value rows get a checkbox: on a plain on/off row the button on
             // the right already is the switch, and two controls just fight for room.
-            if (_rows[index] is FloatRow && _rows[index].SupportsToggle)
+            if (_rows[_visible[index].Row] is FloatRow && _rows[_visible[index].Row].SupportsToggle)
             {
-                bool on = _rows[index].IsOn;
+                bool on = _rows[_visible[index].Row].IsOn;
                 bool next = GUI.Toggle(new Rect(rect.x + 10f * k, ctrlY + 5f * k, 22f * k, 22f * k), on, string.Empty);
                 if (next != on)
                 {
                     _selected = index;
-                    _rows[index].ToggleOnOff();
+                    _rows[_visible[index].Row].ToggleOnOff();
                 }
 
                 textX += 30f * k;
@@ -1030,7 +1143,7 @@ namespace SilksongAssist
 
             float labelY = rect.y + 6f * k;
             float hintY = labelY + 24f * k;
-            string name = _rows[index].Name;
+            string name = _rows[_visible[index].Row].Name;
             GUI.Label(new Rect(textX, labelY, textWidth, 24f * k), name, _label);
 
             if (selected)
@@ -1042,19 +1155,19 @@ namespace SilksongAssist
             }
 
             GUI.Label(new Rect(textX, hintY, textWidth, Mathf.Max(16f, rect.height - (hintY - rect.y) - 4f * k)),
-                _rows[index].Description, _hint);
+                _rows[_visible[index].Row].Description, _hint);
 
             float controlsRight = rect.x + contentWidth - 8f;
             float resetW = 58f * k;
             float resetX = controlsRight - resetW;
 
-            if (!(_rows[index] is ActionRow) && LineButton(new Rect(resetX, ctrlY, resetW, ctrlH), "reset", _button))
+            if (!(_rows[_visible[index].Row] is ActionRow) && LineButton(new Rect(resetX, ctrlY, resetW, ctrlH), "reset", _button))
             {
                 _selected = index;
-                _rows[index].Reset();
+                _rows[_visible[index].Row].Reset();
             }
 
-            switch (_rows[index])
+            switch (_rows[_visible[index].Row])
             {
                 case FloatRow floatRow:
                     float plusW = 40f * k;
