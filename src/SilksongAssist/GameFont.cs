@@ -111,6 +111,45 @@ namespace SilksongAssist
                 AssistPlugin.Log.LogWarning($"Menu font: loaded-bundle lookup failed: {error.Message}");
             }
 
+            // The game keeps a legacy Font on its font-fallback assets; if the
+            // bundle route fails, borrow the instance it already loaded.
+            try
+            {
+                foreach (UnityFontFallback fallback in Resources.FindObjectsOfTypeAll<UnityFontFallback>())
+                {
+                    if (fallback != null && fallback.font != null)
+                    {
+                        AssistPlugin.Log.LogInfo($"Menu font: {fallback.font.name} (font fallback asset)");
+                        return fallback.font;
+                    }
+                }
+            }
+            catch (Exception error)
+            {
+                AssistPlugin.Log.LogWarning($"Menu font: fallback asset lookup failed: {error.Message}");
+            }
+
+            try
+            {
+                foreach (Font font in Resources.FindObjectsOfTypeAll<Font>())
+                {
+                    if (font == null)
+                    {
+                        continue;
+                    }
+
+                    if (font.name.Contains("Trajan") || font.name.Contains("Perpetua"))
+                    {
+                        AssistPlugin.Log.LogInfo($"Menu font: {font.name} (loaded font)");
+                        return font;
+                    }
+                }
+            }
+            catch (Exception error)
+            {
+                AssistPlugin.Log.LogWarning($"Menu font: loaded font lookup failed: {error.Message}");
+            }
+
             AssistPlugin.Log.LogWarning("Menu font: game font not found, keeping the default font");
             return null;
         }
