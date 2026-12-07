@@ -64,6 +64,10 @@ Mementos are deliberately not on the map: they are earned (race prizes, gifts,
 quest rewards) rather than found at a fixed place, and the game reuses pickup
 objects across travelling NPC stops, so location markers would lie.
 
+Valuables (rosary and shard stashes, Pale Oil, Bellhome upgrades), relics and keys
+are available as optional layers, off by default. Quest deliverables stay out for
+the same reason as mementos: they are dropped, gifted or sold rather than placed.
+
 Out of scope on purpose: threat indicators and instant retry (both add more
 moving parts than they remove), and a global enemy speed multiplier (slow motion
 covers the useful half without desyncing FSM timers).
@@ -105,6 +109,9 @@ menu. Values are kept when a hook's master switch is off.
 | `Map.AlsoShowMissing` | false | Also draw uncollected ones (map-o-matic mode). |
 | `Map.MarkerScale` | 1 | Size multiplier for map markers. |
 | `Map.LegendScale` | 1.5 | Size multiplier for the map legend. |
+| `Map.ShowValuables` | false | Also mark rosary/shard stashes, Pale Oil and Bellhome upgrades. |
+| `Map.ShowRelics` | false | Also mark relics. |
+| `Map.ShowKeys` | false | Also mark keys. |
 | `Debug.LogEnemyAnimations` | false | Log enemy clips, states, projectile components and map visibility. |
 
 The map overlay needs `collectibles.json` next to the DLL in
