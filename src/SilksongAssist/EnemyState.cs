@@ -38,6 +38,58 @@ namespace SilksongAssist
             return false;
         }
 
+        private sealed class AttackStateCacheEntry
+        {
+            public GameObject Enemy;
+            public bool HasAttack;
+        }
+
+        private static readonly Dictionary<int, AttackStateCacheEntry> AttackStateCache =
+            new Dictionary<int, AttackStateCacheEntry>();
+
+        /// <summary>
+        /// Some enemies have no attack at all - walking into Hornet is their only
+        /// damage. Contact immunity must not disarm those completely.
+        /// </summary>
+        internal static bool HasAttackStates(GameObject enemy)
+        {
+            if (enemy == null)
+            {
+                return true;
+            }
+
+            int id = enemy.GetInstanceID();
+            if (AttackStateCache.TryGetValue(id, out AttackStateCacheEntry entry) && entry.Enemy == enemy)
+            {
+                return entry.HasAttack;
+            }
+
+            bool hasAttack = false;
+            PlayMakerFSM[] fsms = enemy.GetComponentsInChildren<PlayMakerFSM>(true);
+            for (int i = 0; i < fsms.Length && !hasAttack; i++)
+            {
+                PlayMakerFSM fsm = fsms[i];
+                if (fsm == null || fsm.Fsm == null || fsm.FsmStates == null)
+                {
+                    continue;
+                }
+
+                FsmState[] states = fsm.FsmStates;
+                for (int j = 0; j < states.Length; j++)
+                {
+                    string name = states[j] == null ? null : states[j].Name;
+                    if (!string.IsNullOrEmpty(name) && Attacking.IsMatch(name) && !Benign.IsMatch(name))
+                    {
+                        hasAttack = true;
+                        break;
+                    }
+                }
+            }
+
+            AttackStateCache[id] = new AttackStateCacheEntry { Enemy = enemy, HasAttack = hasAttack };
+            return hasAttack;
+        }
+
         internal static bool IsAnticipating(GameObject enemy)
         {
             foreach (FsmState state in ActiveStates(enemy))

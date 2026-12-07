@@ -14,7 +14,9 @@ namespace SilksongAssist
             if (AssistPlugin.ImmuneToContact.Value && hazardType == HazardType.ENEMY && go != null)
             {
                 HealthManager enemy = go.GetComponentInParent<HealthManager>();
-                if (enemy != null && !EnemyState.IsAttacking(enemy.gameObject))
+                if (enemy != null
+                    && !EnemyState.IsAttacking(enemy.gameObject)
+                    && EnemyState.HasAttackStates(enemy.gameObject))
                 {
                     return false;
                 }
