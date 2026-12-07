@@ -1,8 +1,8 @@
 # Silksong Assist
 
-A small BepInEx plugin aimed at arena combat: longer recovery windows, no damage
-from bumping into enemies, optional stronger nail, and a slow-motion key for when
-a wave goes sideways. Platforming is left alone by default.
+An accessibility mod for Hollow Knight: Silksong, built around one specific
+problem: arena combat, not platforming. Every hook has its own master switch, so
+it can be turned off without losing the value it was tuned to.
 
 ## Requirements
 
@@ -11,52 +11,96 @@ a wave goes sideways. Platforming is left alone by default.
 
 ## Install
 
-Copy `SilksongAssist.dll` into:
-
-```
-<game folder>/BepInEx/plugins/
-```
+Copy `SilksongAssist.dll` into `<game folder>/BepInEx/plugins/`, start the game
+once, then edit `BepInEx/config/elena.silksong.assist.cfg` or use the in-game
+menu.
 
 ## Controls
 
-- **Start + Select** on a gamepad, or **F8**: open the in-game menu (the game freezes).
+- **Start + Select** (gamepad) or **F8**: open the menu. The game freezes and
+  game input is disabled while it is open.
 - **D-pad / left stick**: move between rows.
-- **Left / Right** (d-pad or keyboard): adjust the selected row.
-- **A** (or Enter/Space): toggle the selected row.
-- **X** (Square), or the checkbox: turn the selected hook on or off without losing its configured value.
+- **Left / Right**: adjust the selected value.
+- **A** (or Enter/Space): toggle a setting.
+- **X** (Square), or the row checkbox: turn the selected hook on or off,
+  keeping its configured value.
 - **B** (or Backspace/Esc): close.
-- **L3** (left stick click), or **F9**: toggle slow motion in game.
+- **L3** (left stick click) or **F9**: toggle slow motion.
 - Mouse works too.
 
-Both Start and Select keep their normal game meanings; the pause menu and
-inventory are suppressed only while the combo is held or the menu is open.
+## What it does
+
+**Survivability** - incoming enemy damage scales down, body contact stops
+hurting (only while the enemy is *not* mid-attack, so swings still connect),
+spikes and other platforming hazards are left alone by default, and the
+invincibility window after a hit can be stretched.
+
+**Enemy pacing** - recovery pauses between attacks are stretched, wind-up
+animations play slower (detected by name *and* by FSM structure, so enemies with
+bespoke telegraph names are covered), and attack swings themselves can be slowed
+for enemies whose wind-up is baked into the attack animation.
+
+**Projectiles** - a share of enemy projectile spawns can be skipped outright,
+and the ones that do spawn fly slower with the same arc and reach (launch
+velocity scaled by k, gravity by k²). Projectiles driven purely by PlayMaker
+velocity actions and projectiles that are plain bouncing rigidbodies are both
+handled.
+
+**Silk** - silk earned from landing hits scales with a separate multiplier, so a
+damage multiplier does not starve the spool. Passive regeneration is deliberately
+excluded.
+
+**Slow motion** - a toggled time scale via the game's own `TimeManager`, so
+pause and cutscenes keep working.
+
+Out of scope on purpose: threat indicators and instant retry (both add more
+moving parts than they remove), and a global enemy speed multiplier (slow motion
+covers the useful half without desyncing FSM timers).
 
 ## Config
 
-Created on first launch at `<game folder>/BepInEx/config/elena.silksong.assist.cfg`.
-Edit while the game is closed, or use the in-game menu.
+`BepInEx/config/elena.silksong.assist.cfg` - every value is also editable in the
+menu. Values are kept when a hook's master switch is off.
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
-| `Combat.DamageTakenMultiplier` | 1 | Scales damage from enemy attacks. Fractional results round up to 1 mask; 0 means enemy attacks do nothing. |
-| `Combat.ImmuneToContactDamage` | true | Bodies stop hurting on touch. Separate attack hitboxes still hurt. |
-| `Combat.AffectsPlatformingHazards` | false | Also apply the damage multiplier to spikes, acid, lava, steam, etc. |
-| `Combat.InvulnerabilityMultiplier` | 2 | Length of the invincibility window after a hit. The main forgiveness knob. |
-| `Combat.EnemyDamageMultiplier` | 1 | Damage Hornet deals; raise to clear crowds faster. |
-| `Combat.EnemyRecoveryDelay` | 1.6 | Stretches enemy recovery/idle pauses, so attacks come less often. |
-| `Combat.EnemyTelegraphSpeed` | 0.5 | Playback speed of enemy anticipation animations; 0.5 doubles reaction time. |
+| `Combat.ImmuneToContactDamage` | true | Bodies stop hurting on touch; swings still do. |
+| `Combat.DamageTakenMultiplier` | 1 | Scales damage from enemy attacks. |
+| `Combat.DamageTakenEnabled` | true | Master switch for the above. |
+| `Combat.AffectsPlatformingHazards` | false | Also scale spikes, acid, lava, steam. |
+| `Combat.InvulnerabilityMultiplier` | 2 | Length of the post-hit invincibility window. |
+| `Combat.InvulnerabilityEnabled` | true | Master switch. |
+| `Combat.EnemyDamageMultiplier` | 1 | Damage dealt to enemies. |
+| `Combat.EnemyDamageEnabled` | true | Master switch. |
+| `Combat.SilkGainMultiplier` | 1 | Silk earned from hits. Regeneration is excluded. |
+| `Combat.SilkGainEnabled` | true | Master switch. |
+| `Combat.EnemyRecoveryDelay` | 1.6 | Stretches enemy recovery pauses. |
+| `Combat.RecoveryDelayEnabled` | true | Master switch. |
+| `Combat.EnemyTelegraphSpeed` | 0.5 | Playback speed of anticipation animations. |
 | `Combat.MinTelegraphSeconds` | 0.35 | Floor for how long a wind-up stays visible. |
-| `Combat.ProjectileSpeed` | 0.55 | Speed multiplier for enemy projectiles and thrown attacks. |
-| `Combat.*Enabled` | true | Master switch per hook (damage taken, invulnerability, enemy damage, recovery, telegraph, projectiles). The value is untouched while off. |
-| `Debug.LogEnemyAnimations` | false | Log every enemy clip and FSM state, for wind-ups that still feel instant. |
-| `SlowMo.Hotkey` | F9 | Keyboard key that toggles slow motion. Any `UnityEngine.KeyCode` name. |
+| `Combat.TelegraphEnabled` | true | Master switch. |
+| `Combat.EnemyAttackAnimSpeed` | 1 | Playback speed of attack animations themselves. |
+| `Combat.EnemyAttackAnimEnabled` | true | Master switch. |
+| `Combat.ProjectileSpeed` | 0.55 | Flight speed; the arc keeps its reach. |
+| `Combat.ProjectileSlowEnabled` | true | Master switch. |
+| `Combat.ProjectileDensity` | 1 | Share of enemy projectile spawns that happen. |
+| `Combat.ProjectileDensityEnabled` | true | Master switch. |
+| `SlowMo.Hotkey` | F9 | Keyboard key for slow motion. |
 | `SlowMo.Factor` | 0.5 | Time scale while slow motion is on. |
-| `Menu.Hotkey` | F8 | Keyboard key that opens the menu. Any `UnityEngine.KeyCode` name. |
+| `Menu.Hotkey` | F8 | Keyboard key for the menu. |
+| `Debug.LogEnemyAnimations` | false | Log enemy clips, states and projectile components. |
 
-## Uninstall
+## Tools
 
-Delete `SilksongAssist.dll` from `BepInEx/plugins`, or remove BepInEx entirely
-(`winhttp.dll`, `doorstop_config.ini`, the `BepInEx` folder).
+`tools/scan_assets.py` walks the game's Addressables bundles with UnityPy and
+reports animation clip names, FSM states and transitions, so wind-up coverage can
+be audited offline:
+
+```
+python tools/scan_assets.py --animations
+python tools/scan_assets.py --fsm --templates
+python tools/scan_assets.py --fsm --scenes    # slow, ~2.4 GB
+```
 
 ## Build
 
@@ -64,5 +108,19 @@ Delete `SilksongAssist.dll` from `BepInEx/plugins`, or remove BepInEx entirely
 dotnet build -c Release
 ```
 
-The project references the game's own assemblies via the `GameDir` property in
+The project references the game's own assemblies via `GameDir` in
 `SilksongAssist.csproj`.
+
+## Known limits
+
+- Projectiles with neither a rigidbody nor a PlayMaker velocity action are not
+  slowed; the debug log reports them with their component list.
+- Wind-up detection is heuristic. It may slow an incidental animation that
+  happens to lead into an attack.
+- Slowing an attack animation keeps its hitbox live proportionally longer;
+  that trade is why `EnemyAttackAnimSpeed` defaults to vanilla.
+
+## Uninstall
+
+Delete `SilksongAssist.dll` from `BepInEx/plugins`, or remove BepInEx entirely
+(`winhttp.dll`, `doorstop_config.ini`, the `BepInEx` folder).
