@@ -12,6 +12,8 @@ namespace SilksongAssist
         private const float RowHeight = 64f;
         private const float SectionHeight = 36f;
         private const float ContentWidth = 800f;
+        private float _rowHeight = RowHeight;
+        private float _sectionHeight = SectionHeight;
 
         private bool _open;
         private TimeManager.TimeControlInstance _freeze;
@@ -173,7 +175,7 @@ namespace SilksongAssist
 
         private void ScrollCodexToSelection()
         {
-            const float rowHeight = 56f;
+            float rowHeight = 56f * (_styleScale <= 0f ? 1f : _styleScale);
             float top = _codexSelected * rowHeight;
             if (top < _codexScroll.y)
             {
@@ -510,27 +512,27 @@ namespace SilksongAssist
             {
                 if (i == 0)
                 {
-                    GUI.Label(new Rect(4f, y, view.width - 8f, SectionHeight), "Combat", _section);
-                    y += SectionHeight;
+                    GUI.Label(new Rect(4f, y, view.width - 8f, _sectionHeight), "Combat", _section);
+                    y += _sectionHeight;
                 }
                 else if (i == SlowMoRow)
                 {
-                    GUI.Label(new Rect(4f, y, view.width - 8f, SectionHeight), "Slow motion", _section);
-                    y += SectionHeight;
+                    GUI.Label(new Rect(4f, y, view.width - 8f, _sectionHeight), "Slow motion", _section);
+                    y += _sectionHeight;
                 }
                 else if (i == MapRow)
                 {
-                    GUI.Label(new Rect(4f, y, view.width - 8f, SectionHeight), "Map", _section);
-                    y += SectionHeight;
+                    GUI.Label(new Rect(4f, y, view.width - 8f, _sectionHeight), "Map", _section);
+                    y += _sectionHeight;
                 }
                 else if (i == DebugRow)
                 {
-                    GUI.Label(new Rect(4f, y, view.width - 8f, SectionHeight), "Debug", _section);
-                    y += SectionHeight;
+                    GUI.Label(new Rect(4f, y, view.width - 8f, _sectionHeight), "Debug", _section);
+                    y += _sectionHeight;
                 }
 
-                DrawRow(i, new Rect(4f, y, view.width - 8f, RowHeight), view.width - 16f);
-                y += RowHeight;
+                DrawRow(i, new Rect(4f, y, view.width - 8f, _rowHeight), view.width - 16f);
+                y += _rowHeight;
             }
 
             GUI.EndGroup();
@@ -566,7 +568,8 @@ namespace SilksongAssist
                 Event.current.Use();
             }
 
-            const float rowHeight = 56f;
+            float k = _styleScale <= 0f ? 1f : _styleScale;
+            float rowHeight = 56f * k;
             float contentHeight = _codex.Count * rowHeight + 8f;
             _codexScroll.y = Mathf.Clamp(_codexScroll.y, 0f, Mathf.Max(0f, contentHeight - _codexViewport));
 
@@ -584,15 +587,15 @@ namespace SilksongAssist
                 GUI.DrawTexture(row, Texture2D.whiteTexture);
                 GUI.color = previous;
 
-                GUI.Label(new Rect(row.x + 12f, row.y + 6f, row.width - 140f, 22f),
+                GUI.Label(new Rect(row.x + 12f * k, row.y + 6f * k, row.width - 140f * k, 24f * k),
                     (selected ? "> " : string.Empty) + entry.Name, _label);
 
                 if (entry.Equipped)
                 {
-                    GUI.Label(new Rect(row.x + row.width - 100f, row.y + 6f, 92f, 22f), "equipped", _hint);
+                    GUI.Label(new Rect(row.x + row.width - 100f * k, row.y + 6f * k, 92f * k, 24f * k), "equipped", _hint);
                 }
 
-                GUI.Label(new Rect(row.x + 12f, row.y + 28f, row.width - 24f, 22f), entry.Stats, _hint);
+                GUI.Label(new Rect(row.x + 12f * k, row.y + 28f * k, row.width - 24f * k, 24f * k), entry.Stats, _hint);
             }
 
             GUI.EndGroup();
@@ -612,7 +615,7 @@ namespace SilksongAssist
 
         private float ComputeContentHeight()
         {
-            return _rows.Count * RowHeight + SectionHeight * 4f + 12f;
+            return _rows.Count * _rowHeight + _sectionHeight * 4f + 12f;
         }
 
         private void DrawRow(int index, Rect rect, float contentWidth)
@@ -630,32 +633,41 @@ namespace SilksongAssist
             GUI.DrawTexture(rect, Texture2D.whiteTexture);
             GUI.color = previous;
 
-            float textWidth = contentWidth - 350f;
-            float textX = rect.x + 12f;
+            // Everything inside a row follows the text scale, otherwise bigger
+            // type runs into the row below it.
+            float k = _styleScale <= 0f ? 1f : _styleScale;
+            float ctrlH = 32f * k;
+            float ctrlY = rect.y + (rect.height - ctrlH) * 0.5f;
+            float textWidth = contentWidth - 350f * k;
+            float textX = rect.x + 12f * k;
 
             // Only value rows get a checkbox: on a plain on/off row the button on
             // the right already is the switch, and two controls just fight for room.
             if (_rows[index] is FloatRow && _rows[index].SupportsToggle)
             {
                 bool on = _rows[index].IsOn;
-                bool next = GUI.Toggle(new Rect(rect.x + 10f, rect.y + 24f, 22f, 22f), on, string.Empty);
+                bool next = GUI.Toggle(new Rect(rect.x + 10f * k, ctrlY + 5f * k, 22f * k, 22f * k), on, string.Empty);
                 if (next != on)
                 {
                     _selected = index;
                     _rows[index].ToggleOnOff();
                 }
 
-                textX += 30f;
+                textX += 30f * k;
             }
 
-            GUI.Label(new Rect(textX, rect.y + 8f, textWidth, 22f),
+            float labelY = rect.y + 6f * k;
+            float hintY = labelY + 24f * k;
+            GUI.Label(new Rect(textX, labelY, textWidth, 24f * k),
                 (selected ? "> " : string.Empty) + _rows[index].Name, _label);
-            GUI.Label(new Rect(textX, rect.y + 30f, textWidth, 32f), _rows[index].Description, _hint);
+            GUI.Label(new Rect(textX, hintY, textWidth, Mathf.Max(16f, rect.height - (hintY - rect.y) - 4f * k)),
+                _rows[index].Description, _hint);
 
             float controlsRight = rect.x + contentWidth - 8f;
-            float resetX = controlsRight - 58f;
+            float resetW = 58f * k;
+            float resetX = controlsRight - resetW;
 
-            if (!(_rows[index] is ActionRow) && GUI.Button(new Rect(resetX, rect.y + 16f, 58f, 32f), "reset", _button))
+            if (!(_rows[index] is ActionRow) && GUI.Button(new Rect(resetX, ctrlY, resetW, ctrlH), "reset", _button))
             {
                 _selected = index;
                 _rows[index].Reset();
@@ -664,19 +676,21 @@ namespace SilksongAssist
             switch (_rows[index])
             {
                 case FloatRow floatRow:
-                    float plusX = resetX - 52f;
-                    float valueX = plusX - 76f;
-                    float minusX = valueX - 44f;
+                    float plusW = 40f * k;
+                    float valueW = 76f * k;
+                    float plusX = resetX - 12f * k - plusW;
+                    float valueX = plusX - valueW;
+                    float minusX = valueX - plusW - 4f * k;
 
-                    if (GUI.Button(new Rect(minusX, rect.y + 16f, 40f, 32f), "-", _button))
+                    if (GUI.Button(new Rect(minusX, ctrlY, plusW, ctrlH), "-", _button))
                     {
                         _selected = index;
                         floatRow.Adjust(-1);
                     }
 
-                    GUI.Label(new Rect(valueX, rect.y + 16f, 72f, 32f), floatRow.Display, _value);
+                    GUI.Label(new Rect(valueX, ctrlY, valueW, ctrlH), floatRow.Display, _value);
 
-                    if (GUI.Button(new Rect(plusX, rect.y + 16f, 40f, 32f), "+", _button))
+                    if (GUI.Button(new Rect(plusX, ctrlY, plusW, ctrlH), "+", _button))
                     {
                         _selected = index;
                         floatRow.Adjust(1);
@@ -685,7 +699,7 @@ namespace SilksongAssist
 
                 case BoolRow boolRow:
                     GUIStyle toggle = boolRow.Value ? _toggleOn : _toggleOff;
-                    if (GUI.Button(new Rect(resetX - 112f, rect.y + 16f, 104f, 32f), boolRow.Value ? "On" : "Off", toggle))
+                    if (GUI.Button(new Rect(resetX - 112f * k - 8f * k, ctrlY, 112f * k, ctrlH), boolRow.Value ? "On" : "Off", toggle))
                     {
                         _selected = index;
                         boolRow.Activate();
@@ -693,7 +707,7 @@ namespace SilksongAssist
                     break;
 
                 case ActionRow actionRow:
-                    if (GUI.Button(new Rect(resetX - 112f, rect.y + 16f, 104f, 32f), "open", _button))
+                    if (GUI.Button(new Rect(resetX - 112f * k - 8f * k, ctrlY, 112f * k, ctrlH), "open", _button))
                     {
                         _selected = index;
                         actionRow.Activate();
@@ -721,6 +735,8 @@ namespace SilksongAssist
 
             float k = Mathf.Clamp(AssistPlugin.FontScale.Value, 0.8f, 1.6f);
             _styleScale = k;
+            _rowHeight = RowHeight * k;
+            _sectionHeight = SectionHeight * k;
 
             _title = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(28f * k), fontStyle = FontStyle.Bold };
             _title.normal.textColor = new Color(0.93f, 0.85f, 0.6f);
