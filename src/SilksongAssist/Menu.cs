@@ -188,7 +188,7 @@ namespace SilksongAssist
                 Close();
             }
 
-            if (Input.GetKeyDown(KeyCode.R))
+            if (Gamepad.Pressed(InputControlType.Action4) || Input.GetKeyDown(KeyCode.R))
             {
                 _rows[_selected].Reset();
             }
@@ -354,7 +354,7 @@ namespace SilksongAssist
             GUI.Label(new Rect(panel.x + 30f, panel.y + 54f, panel.width - 60f, 24f),
                 "The game is frozen while this is open. Changes apply immediately.", _subtitle);
 
-            Rect view = new Rect(panel.x + 20f, panel.y + 88f, panel.width - 40f, panel.height - 108f);
+            Rect view = new Rect(panel.x + 20f, panel.y + 88f, panel.width - 40f, panel.height - 88f - 34f);
             _viewport = view.height;
 
             if (Event.current.type == EventType.ScrollWheel)
@@ -392,17 +392,18 @@ namespace SilksongAssist
                 y += RowHeight;
             }
 
-            GUI.Label(new Rect(8f, y + 4f, view.width - 16f, 40f),
-                "D-pad/left stick: move   Left/Right: adjust   A: toggle   X: hook on/off   B: close   L3: slow-mo", _hint);
+            GUI.EndGroup();
+            GUI.EndGroup();
 
-            GUI.EndGroup();
-            GUI.EndGroup();
+            // The legend sits outside the scroll area so it cannot be scrolled off.
+            GUI.Label(new Rect(panel.x + 24f, panel.y + panel.height - 30f, panel.width - 48f, 24f),
+                "D-pad/left stick: move   Left/Right: adjust   A: toggle   X: hook on/off   Y: reset   B: close   L3: slow-mo",
+                _hint);
         }
 
         private float ComputeContentHeight()
         {
-            float height = _rows.Count * RowHeight + SectionHeight * 3f + 44f;
-            return height;
+            return _rows.Count * RowHeight + SectionHeight * 3f + 12f;
         }
 
         private void DrawRow(int index, Rect rect, float contentWidth)

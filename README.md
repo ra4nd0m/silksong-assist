@@ -24,6 +24,7 @@ menu.
 - **A** (or Enter/Space): toggle a setting.
 - **X** (Square), or the row checkbox: turn the selected hook on or off,
   keeping its configured value.
+- **Y** (Triangle) or **R**: reset the selected setting to its default.
 - **B** (or Backspace/Esc): close.
 - **L3** (left stick click) or **F9**: toggle slow motion.
 - Mouse works too.
