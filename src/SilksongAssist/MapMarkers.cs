@@ -369,7 +369,8 @@ namespace SilksongAssist
             _markers.Clear();
         }
 
-        private GameObject _compass;
+        private InventoryMapManager _mapManager;
+        private bool _lastState;
 
         private bool IsMapVisible(GameMap map)
         {
@@ -378,17 +379,23 @@ namespace SilksongAssist
                 return false;
             }
 
-            if (_compass == null)
+            if (_mapManager == null)
             {
-                _compass = AccessTools.Field(typeof(GameMap), "compassIcon")?.GetValue(map) as GameObject;
+                _mapManager = UnityEngine.Object.FindAnyObjectByType<InventoryMapManager>(FindObjectsInactive.Include);
             }
 
-            if (_compass != null)
+            bool managerActive = _mapManager != null && _mapManager.gameObject.activeInHierarchy;
+            bool spriteVisible = Reference != null && Reference.isVisible;
+            bool visible = managerActive || spriteVisible;
+
+            if (AssistPlugin.LogEnemyAnimations.Value && visible != _lastState)
             {
-                return _compass.activeInHierarchy;
+                _lastState = visible;
+                AssistPlugin.Log.LogInfo(
+                    $"[map] visibility {visible} (map manager {managerActive}, sprite visible {spriteVisible})");
             }
 
-            return Reference != null && Reference.isVisible;
+            return visible;
         }
     }
 }
