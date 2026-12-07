@@ -81,6 +81,16 @@ namespace SilksongAssist
                         }
 
                         AssistPlugin.Log.LogInfo($"[projectile] {go.name}: no Rigidbody2D; components {components}");
+
+                        PlayMakerFSM[] fsms = go.GetComponentsInChildren<PlayMakerFSM>(true);
+                        for (int j = 0; j < fsms.Length; j++)
+                        {
+                            if (fsms[j] != null)
+                            {
+                                AssistPlugin.Log.LogInfo(
+                                    $"[projectile] {go.name} fsm '{fsms[j].FsmName}' at state '{fsms[j].ActiveStateName}'");
+                            }
+                        }
                     }
 
                     continue;
