@@ -42,6 +42,10 @@ ANTIC_WORDS = re.compile(
     r"antic|windup|wind up|telegraph|tell|prep|ready|raise|aim|gather",
     re.IGNORECASE,
 )
+BENIGN_WORDS = re.compile(
+    r"check|range|test|idle|pause|recover|walk|patrol|search|alert|turn|land|fall",
+    re.IGNORECASE,
+)
 
 
 def bundle_paths(kind):
@@ -72,7 +76,7 @@ def scan_animations(clip_names):
                     clip_names.add(clip["name"])
 
 
-def scan_fsm(paths, states, actions_by_state):
+def scan_fsm(paths, states, actions_by_state, transitions_by_state):
     for path in paths:
         try:
             env = UnityPy.load(path)
@@ -102,6 +106,12 @@ def scan_fsm(paths, states, actions_by_state):
                 short = [a.split(".")[-1] for a in action_names]
                 key = (fsm_name, name)
                 actions_by_state.setdefault(key, set()).add(tuple(short))
+                targets = tuple(
+                    t.get("toState")
+                    for t in state.get("transitions") or []
+                    if isinstance(t, dict) and t.get("toState")
+                )
+                transitions_by_state.setdefault(key, set()).add(targets)
 
 
 def main():
@@ -116,6 +126,7 @@ def main():
     clip_names = set()
     states = collections.Counter()
     actions_by_state = {}
+    transitions_by_state = {}
 
     if args.animations:
         print("scanning animation clips...")
@@ -130,7 +141,7 @@ def main():
 
         print(f"scanning {len(paths)} FSM bundles...")
         for index, path in enumerate(paths, 1):
-            scan_fsm([path], states, actions_by_state)
+            scan_fsm([path], states, actions_by_state, transitions_by_state)
             if index % 25 == 0:
                 print(f"  {index}/{len(paths)}")
 
@@ -144,12 +155,22 @@ def main():
     )
     state_matched = sorted(name for name in states if ANTIC_WORDS.search(name))
 
+    # Mirrors the plugin: a state counts as a wind-up when one of its transitions
+    # leads into an attack state, unless it is the attack (or plain idle) itself.
+    structural = collections.Counter()
+    for (fsm, state), targetsets in transitions_by_state.items():
+        if ANTIC_WORDS.search(state) or ATTACK_WORDS.search(state) or BENIGN_WORDS.search(state):
+            continue
+        if any(ATTACK_WORDS.search(target) for targets in targetsets for target in targets):
+            structural[state] += 1
+
     report = {
         "clip_count": len(clip_names),
         "clips_matching_anticipation": matched,
         "clips_attackish_without_anticipation": candidates,
         "fsm_state_count": len(states),
         "states_matching_anticipation": state_matched,
+        "structural_anticipations": sorted(structural),
         "states_attackish_without_anticipation": [
             {"state": name, "count": count} for name, count in state_candidates.most_common()
         ],
@@ -166,6 +187,8 @@ def main():
 
     print(f"clips: {report['clip_count']}, anticipation clips: {len(matched)}")
     print(f"fsm states: {report['fsm_state_count']}, anticipation states: {len(state_matched)}")
+    print(f"structural anticipations (caught by transitions, not names): {len(structural)}")
+    print("examples:", ", ".join(list(structural)[:25]))
     print("unmatched attack-ish clips:")
     for name in candidates[:40]:
         print("  ", name)
