@@ -196,12 +196,12 @@ namespace SilksongAssist
 
         private int GetVertical()
         {
-            if (Gamepad.Pressed(InputControlType.DPadUp) || Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W))
+            if (Gamepad.Held(InputControlType.DPadUp) || Input.GetKey(KeyCode.UpArrow) || Input.GetKey(KeyCode.W))
             {
                 return -1;
             }
 
-            if (Gamepad.Pressed(InputControlType.DPadDown) || Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S))
+            if (Gamepad.Held(InputControlType.DPadDown) || Input.GetKey(KeyCode.DownArrow) || Input.GetKey(KeyCode.S))
             {
                 return 1;
             }
@@ -222,12 +222,23 @@ namespace SilksongAssist
 
         private int GetHorizontal()
         {
-            if (Gamepad.Pressed(InputControlType.DPadLeft) || Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A))
+            if (Gamepad.Held(InputControlType.DPadLeft) || Input.GetKey(KeyCode.LeftArrow) || Input.GetKey(KeyCode.A))
             {
                 return -1;
             }
 
-            if (Gamepad.Pressed(InputControlType.DPadRight) || Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D))
+            if (Gamepad.Held(InputControlType.DPadRight) || Input.GetKey(KeyCode.RightArrow) || Input.GetKey(KeyCode.D))
+            {
+                return 1;
+            }
+
+            float x = Gamepad.LeftStickX;
+            if (x < -0.65f)
+            {
+                return -1;
+            }
+
+            if (x > 0.65f)
             {
                 return 1;
             }

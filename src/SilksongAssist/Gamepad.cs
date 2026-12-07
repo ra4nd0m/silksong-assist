@@ -28,6 +28,8 @@ namespace SilksongAssist
 
         internal static float LeftStickY => Device.LeftStick == null ? 0f : Device.LeftStick.Y;
 
+        internal static float LeftStickX => Device.LeftStick == null ? 0f : Device.LeftStick.X;
+
         // Uses the game's own bindings so it works regardless of whether the pad
         // reports Select, Back or View.
         internal static bool MenuComboHeld
