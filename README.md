@@ -62,6 +62,11 @@ is remembered per enemy, and the bars only appear for things already on screen.
 than removed, so feedback is still visible without the strobe. The multiplier
 covers `SpriteFlash` and shared-material flash groups.
 
+**Quality of life** - healing costs a share of the spool based on missing masks,
+single-silk abilities are free, tools can be swapped anywhere, delivery wishes stop
+their failure clock, and the quick map updates on open when you carry the Quill.
+Each one is a separate switch.
+
 **Tool codex** - a read-only page in the menu listing every tool's damage, damage
 effects (shredding, spearing, searing), poison and zap ticks, silk cost, cooldown
 and capacity, plus your current nail damage, crest and equipped tools. Values are
@@ -112,6 +117,11 @@ menu. Values are kept when a hook's master switch is off.
 | `Combat.HealthBarNumbers` | true | Show hp/max on the small bars. |
 | `Accessibility.ReduceFlashes` | true | Scale down sprite hit/pickup/effect flashes. Experimental. |
 | `Accessibility.FlashStrength` | 0.4 | Brightness multiplier for those flashes. 1 = vanilla. |
+| `Quality of life.CheapHealing` | true | Healing cost scales with how many masks you are missing. |
+| `Quality of life.FreeOneSilkAbilities` | true | Single-silk abilities cost nothing. |
+| `Quality of life.EquipAnywhere` | true | Change tools and crests without a bench. |
+| `Quality of life.NoDeliveryTimers` | true | Delivery wishes have no failure clock. |
+| `Quality of life.InstantMapUpdates` | true | Quick map updates on open when carrying the Quill. |
 | `Combat.EnemyRecoveryDelay` | 1.6 | Stretches enemy recovery pauses. |
 | `Combat.RecoveryDelayEnabled` | true | Master switch. |
 | `Combat.EnemyTelegraphSpeed` | 0.5 | Playback speed of anticipation animations. |

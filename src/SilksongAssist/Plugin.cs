@@ -61,6 +61,11 @@ namespace SilksongAssist
         internal static ConfigEntry<bool> UseGameFont;
         internal static ConfigEntry<bool> ReduceFlashes;
         internal static ConfigEntry<float> FlashStrength;
+        internal static ConfigEntry<bool> CheapHealing;
+        internal static ConfigEntry<bool> FreeOneSilk;
+        internal static ConfigEntry<bool> EquipAnywhere;
+        internal static ConfigEntry<bool> NoDeliveryTimers;
+        internal static ConfigEntry<bool> InstantMapUpdates;
         internal static ConfigEntry<float> FontScale;
 
         private void Awake()
@@ -209,6 +214,26 @@ namespace SilksongAssist
                 "Accessibility", "FlashStrength", 0.4f,
                 "Brightness multiplier for those flashes. 0 = none, 1 = vanilla.");
 
+            CheapHealing = Config.Bind(
+                "Quality of life", "CheapHealing", true,
+                "Healing costs a share of the spool based on how many masks you are missing.");
+
+            FreeOneSilk = Config.Bind(
+                "Quality of life", "FreeOneSilkAbilities", true,
+                "Abilities that cost a single silk, such as Clawline and Swift Step, cost nothing.");
+
+            EquipAnywhere = Config.Bind(
+                "Quality of life", "EquipAnywhere", true,
+                "Change tools and crests without sitting at a bench.");
+
+            NoDeliveryTimers = Config.Bind(
+                "Quality of life", "NoDeliveryTimers", true,
+                "Delivery wishes stop running their timed failure clock.");
+
+            InstantMapUpdates = Config.Bind(
+                "Quality of life", "InstantMapUpdates", true,
+                "Opening the quick map updates it when you carry the Quill, without resting.");
+
             FontScale = Config.Bind(
                 "Menu", "FontScale", 1.35f,
                 "Scales all menu text. 1 = the original sizes.");
@@ -245,6 +270,12 @@ namespace SilksongAssist
             Verify(typeof(GameMap), "PositionCompassAndCorpse", 0);
             Verify(typeof(SpriteFlash), "SetParams", 2);
             Verify(typeof(FlashMaterialGroup), "Update", 0);
+            Verify(typeof(PlayerData), "TakeSilk", 1);
+            Verify(typeof(InventoryItemToolManager), "CanChangeEquips", 0);
+            Verify(typeof(InventoryItemToolManager), "CanChangeEquips", 2);
+            Verify(typeof(InventoryPaneList), "OnClosingInventory", 0);
+            Verify(typeof(HeroController), "TickDeliveryItems", 0);
+            Verify(typeof(GameMap), "TryOpenQuickMap", 1);
         }
 
         private static void Verify(Type type, string methodName, int parameterCount)

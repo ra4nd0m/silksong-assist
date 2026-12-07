@@ -177,6 +177,21 @@ namespace SilksongAssist
             _rows.Add(new FloatRow("Reduce flashes (experimental)",
                 "Caps the brightness of hit, pickup and effect flashes. Not fully validated yet; X switches it off and keeps the value.",
                 AssistPlugin.FlashStrength, 0f, 1f, 0.05f, string.Empty, AssistPlugin.ReduceFlashes));
+            _rows.Add(new BoolRow("Cheap healing",
+                "Healing costs a share of the spool based on how many masks you are missing.",
+                AssistPlugin.CheapHealing));
+            _rows.Add(new BoolRow("Free one-silk abilities",
+                "Clawline, Swift Step and similar moves cost nothing.",
+                AssistPlugin.FreeOneSilk));
+            _rows.Add(new BoolRow("Equip anywhere",
+                "Change tools and crests without sitting at a bench.",
+                AssistPlugin.EquipAnywhere));
+            _rows.Add(new BoolRow("No delivery timers",
+                "Delivery wishes stop running their failure clock.",
+                AssistPlugin.NoDeliveryTimers));
+            _rows.Add(new BoolRow("Instant map updates",
+                "Opening the quick map updates it when you carry the Quill.",
+                AssistPlugin.InstantMapUpdates));
             _rows.Add(new BoolRow("Map: found items",
                 "Draw markers for collectibles you already picked up.",
                 AssistPlugin.ShowMapFoundOnly));
@@ -261,9 +276,10 @@ namespace SilksongAssist
             _codexScroll.y = Mathf.Clamp(_codexScroll.y, 0f, Mathf.Max(0f, content - _codexViewport));
         }
 
-        private const int SlowMoRow = 25;
-        private const int MapRow = 17;
-        private const int DebugRow = 26;
+        private const int SlowMoRow = 30;
+        private const int QolRow = 17;
+        private const int MapRow = 22;
+        private const int DebugRow = 31;
 
         private void Update()
         {
@@ -621,6 +637,11 @@ namespace SilksongAssist
                     GUI.Label(new Rect(4f, y, view.width - 8f, _sectionHeight), "Slow motion", _section);
                     y += _sectionHeight;
                 }
+                else if (i == QolRow)
+                {
+                    GUI.Label(new Rect(4f, y, view.width - 8f, _sectionHeight), "Quality of life", _section);
+                    y += _sectionHeight;
+                }
                 else if (i == MapRow)
                 {
                     GUI.Label(new Rect(4f, y, view.width - 8f, _sectionHeight), "Map", _section);
@@ -954,7 +975,7 @@ namespace SilksongAssist
 
         private float ComputeContentHeight()
         {
-            return _rows.Count * _rowHeight + _sectionHeight * 4f + 12f;
+            return _rows.Count * _rowHeight + _sectionHeight * 5f + 12f;
         }
 
         private void DrawRow(int index, Rect rect, float contentWidth)
