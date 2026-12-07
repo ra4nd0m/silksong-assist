@@ -46,6 +46,9 @@ namespace SilksongAssist
         internal static ConfigEntry<bool> ShowMapAlsoMissing;
         internal static ConfigEntry<float> MapMarkerScale;
         internal static ConfigEntry<float> MapLegendScale;
+        internal static ConfigEntry<bool> ShowMapValuables;
+        internal static ConfigEntry<bool> ShowMapRelics;
+        internal static ConfigEntry<bool> ShowMapKeys;
         internal static ConfigEntry<string> SlowMoKeyName;
         internal static ConfigEntry<float> SlowMoFactor;
         internal static ConfigEntry<string> MenuKeyName;
@@ -143,6 +146,15 @@ namespace SilksongAssist
 
             MapLegendScale = Config.Bind("Map", "LegendScale", 1.5f,
                 "Size multiplier for the map legend panel.");
+
+            ShowMapValuables = Config.Bind("Map", "ShowValuables", false,
+                "Also show rosary and shard stashes, Pale Oil and Bellhome upgrades.");
+
+            ShowMapRelics = Config.Bind("Map", "ShowRelics", false,
+                "Also show relics (records, eggs, cylinders).");
+
+            ShowMapKeys = Config.Bind("Map", "ShowKeys", false,
+                "Also show keys.");
 
             SlowMoKeyName = Config.Bind(
                 "SlowMo", "Hotkey", "F9",

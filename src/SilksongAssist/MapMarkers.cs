@@ -139,7 +139,10 @@ namespace SilksongAssist
             }
         }
 
-        private static readonly string[] IconKeys = { "mask_shard", "spool_fragment", "memory_locket", "memento" };
+        private static readonly string[] IconKeys =
+        {
+            "mask_shard", "spool_fragment", "memory_locket", "memento", "consumable", "relic", "key"
+        };
 
         private void LoadIcons()
         {
@@ -197,7 +200,29 @@ namespace SilksongAssist
                 return "memory_locket";
             }
 
-            return "memento";
+            if (placement.Category == "CollectableRelic")
+            {
+                return "relic";
+            }
+
+            if (item.Contains("Key"))
+            {
+                return "key";
+            }
+
+            if (item.Contains("Rosary_Set")
+                || item.Contains("Shard Pouch")
+                || item.Contains("Great Shard")
+                || item.Contains("Pristine Core")
+                || item.Contains("Materium")
+                || item.Contains("Farsight")
+                || item.Contains("Crawbell")
+                || item.Contains("Pale_Oil"))
+            {
+                return "consumable";
+            }
+
+            return "other";
         }
 
         private static float IconScale(string category)
@@ -364,31 +389,42 @@ namespace SilksongAssist
 
         private static bool IsTracked(Placement placement)
         {
-            string item = placement.Item ?? string.Empty;
-            return item.Contains("Mask Shard")
-                || item.Contains("Spool Fragment")
-                || item.Contains("Crest Socket Unlocker");
+            switch (CategoryKey(placement))
+            {
+                case "mask_shard":
+                case "spool_fragment":
+                case "memory_locket":
+                    return true;
+                case "consumable":
+                    return AssistPlugin.ShowMapValuables.Value;
+                case "relic":
+                    return AssistPlugin.ShowMapRelics.Value;
+                case "key":
+                    return AssistPlugin.ShowMapKeys.Value;
+                default:
+                    return false;
+            }
         }
 
         private static Color ColourFor(Placement placement)
         {
-            string item = placement.Item ?? string.Empty;
-            if (item.Contains("Mask Shard"))
+            switch (CategoryKey(placement))
             {
-                return new Color(1f, 0.42f, 0.42f);
+                case "mask_shard":
+                    return new Color(1f, 0.42f, 0.42f);
+                case "spool_fragment":
+                    return new Color(0.55f, 0.8f, 1f);
+                case "memory_locket":
+                    return new Color(1f, 0.86f, 0.4f);
+                case "consumable":
+                    return new Color(0.55f, 0.95f, 0.6f);
+                case "relic":
+                    return new Color(0.5f, 0.9f, 0.95f);
+                case "key":
+                    return new Color(0.92f, 0.92f, 0.92f);
+                default:
+                    return new Color(0.82f, 0.62f, 1f);
             }
-
-            if (item.Contains("Spool Fragment"))
-            {
-                return new Color(0.55f, 0.8f, 1f);
-            }
-
-            if (item.Contains("Crest Socket Unlocker"))
-            {
-                return new Color(1f, 0.86f, 0.4f);
-            }
-
-            return new Color(0.82f, 0.62f, 1f);
         }
 
         private void UpdateVisibility()
@@ -436,7 +472,30 @@ namespace SilksongAssist
             }
 
             float s = Mathf.Clamp(AssistPlugin.MapLegendScale.Value, 0.5f, 3f);
-            Rect panel = new Rect(Screen.width - 232f * s, 96f, 208f * s, 96f * s);
+
+            List<(string Key, Color Colour, string Text)> rows = new List<(string, Color, string)>
+            {
+                ("mask_shard", new Color(1f, 0.42f, 0.42f), "Mask Shard"),
+                ("spool_fragment", new Color(0.55f, 0.8f, 1f), "Spool Fragment"),
+                ("memory_locket", new Color(1f, 0.86f, 0.4f), "Memory Locket"),
+            };
+
+            if (AssistPlugin.ShowMapValuables.Value)
+            {
+                rows.Add(("consumable", new Color(0.55f, 0.95f, 0.6f), "Valuables"));
+            }
+
+            if (AssistPlugin.ShowMapRelics.Value)
+            {
+                rows.Add(("relic", new Color(0.5f, 0.9f, 0.95f), "Relic"));
+            }
+
+            if (AssistPlugin.ShowMapKeys.Value)
+            {
+                rows.Add(("key", new Color(0.92f, 0.92f, 0.92f), "Key"));
+            }
+
+            Rect panel = new Rect(Screen.width - 232f * s, 96f, 208f * s, (24f + rows.Count * 20f) * s);
             Color previous = GUI.color;
             GUI.color = new Color(0f, 0f, 0f, 0.55f);
             GUI.DrawTexture(panel, Texture2D.whiteTexture);
@@ -446,9 +505,10 @@ namespace SilksongAssist
             label.normal.textColor = Color.white;
             GUI.Label(new Rect(panel.x + 8f * s, panel.y + 4f * s, panel.width - 16f * s, 18f * s), "Collectibles", label);
 
-            Legend(panel, s, 1, "mask_shard", new Color(1f, 0.42f, 0.42f), "Mask Shard");
-            Legend(panel, s, 2, "spool_fragment", new Color(0.55f, 0.8f, 1f), "Spool Fragment");
-            Legend(panel, s, 3, "memory_locket", new Color(1f, 0.86f, 0.4f), "Memory Locket");
+            for (int i = 0; i < rows.Count; i++)
+            {
+                Legend(panel, s, i + 1, rows[i].Key, rows[i].Colour, rows[i].Text);
+            }
         }
 
         private void Legend(Rect panel, float s, int row, string key, Color colour, string text)

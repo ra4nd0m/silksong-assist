@@ -96,6 +96,15 @@ namespace SilksongAssist
             _rows.Add(new FloatRow("Map: legend size",
                 "Scales the map legend panel.",
                 AssistPlugin.MapLegendScale, 0.5f, 3f, 0.25f, "x", null));
+            _rows.Add(new BoolRow("Map: valuables",
+                "Also mark rosary and shard stashes, Pale Oil and Bellhome upgrades.",
+                AssistPlugin.ShowMapValuables));
+            _rows.Add(new BoolRow("Map: relics",
+                "Also mark relics such as records, eggs and cylinders.",
+                AssistPlugin.ShowMapRelics));
+            _rows.Add(new BoolRow("Map: keys",
+                "Also mark keys.",
+                AssistPlugin.ShowMapKeys));
             _rows.Add(new FloatRow("Slow-mo speed", "Time scale while slow motion is on. Toggle it with L3 in game.",
                 AssistPlugin.SlowMoFactor, 0.1f, 1f, 0.05f, "x", null));
             _rows.Add(new BoolRow("Log enemy animations",
@@ -103,9 +112,9 @@ namespace SilksongAssist
                 AssistPlugin.LogEnemyAnimations));
         }
 
-        private const int SlowMoRow = 16;
+        private const int SlowMoRow = 19;
         private const int MapRow = 12;
-        private const int DebugRow = 17;
+        private const int DebugRow = 20;
 
         private void Update()
         {
