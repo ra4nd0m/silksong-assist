@@ -251,10 +251,41 @@ namespace SilksongAssist
                     $"sorting '{Reference.sortingLayerName}' order {Reference.sortingOrder} scale {Reference.transform.lossyScale}");
             }
 
+            // Some mementos exist as pickup objects in several scenes: the travelling
+            // caravan carries them around, and heart mementos can have display copies.
+            // Only one marker per memento item, preferring the one already collected.
+            Dictionary<string, Placement> mementoChoice = new Dictionary<string, Placement>(StringComparer.Ordinal);
+            for (int i = 0; i < _placements.Count; i++)
+            {
+                Placement placement = _placements[i];
+                if (CategoryKey(placement) != "memento" || !IsTracked(placement))
+                {
+                    continue;
+                }
+
+                string key = placement.Item ?? placement.Id;
+                if (!mementoChoice.TryGetValue(key, out Placement current))
+                {
+                    mementoChoice[key] = placement;
+                }
+                else if (SaveState.IsFound(placement.Scene, placement.Id)
+                         && !SaveState.IsFound(current.Scene, current.Id))
+                {
+                    mementoChoice[key] = placement;
+                }
+            }
+
             for (int i = 0; i < _placements.Count; i++)
             {
                 Placement placement = _placements[i];
                 if (!IsTracked(placement))
+                {
+                    continue;
+                }
+
+                if (CategoryKey(placement) == "memento"
+                    && mementoChoice.TryGetValue(placement.Item ?? placement.Id, out Placement chosen)
+                    && !ReferenceEquals(chosen, placement))
                 {
                     continue;
                 }
