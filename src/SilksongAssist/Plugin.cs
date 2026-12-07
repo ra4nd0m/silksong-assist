@@ -22,6 +22,9 @@ namespace SilksongAssist
         internal static ConfigEntry<bool> AffectsPlatformingHazards;
         internal static ConfigEntry<float> InvulnerabilityMultiplier;
         internal static ConfigEntry<float> EnemyDamageMultiplier;
+        internal static ConfigEntry<float> RecoveryDelayMultiplier;
+        internal static ConfigEntry<float> TelegraphSpeed;
+        internal static ConfigEntry<float> MinTelegraphSeconds;
         internal static ConfigEntry<string> SlowMoKeyName;
         internal static ConfigEntry<float> SlowMoFactor;
         internal static ConfigEntry<string> MenuKeyName;
@@ -51,6 +54,18 @@ namespace SilksongAssist
                 "Combat", "EnemyDamageMultiplier", 1f,
                 "Scales the damage Hornet deals to enemies. Raising it clears crowded waves faster.");
 
+            RecoveryDelayMultiplier = Config.Bind(
+                "Combat", "EnemyRecoveryDelay", 1.6f,
+                "Stretches the pauses in enemy recovery states, which spaces out their attacks. 1 = vanilla.");
+
+            TelegraphSpeed = Config.Bind(
+                "Combat", "EnemyTelegraphSpeed", 0.5f,
+                "Playback speed of enemy wind-up (anticipation) animations. 1 = vanilla, 0.5 = twice as long to react.");
+
+            MinTelegraphSeconds = Config.Bind(
+                "Combat", "MinTelegraphSeconds", 0.35f,
+                "Floor for how long an enemy wind-up is visible, even if the original was shorter.");
+
             SlowMoKeyName = Config.Bind(
                 "SlowMo", "Hotkey", "F9",
                 "Key that toggles slow motion. Any UnityEngine.KeyCode name, e.g. F9, LeftAlt, CapsLock.");
@@ -66,6 +81,7 @@ namespace SilksongAssist
             new Harmony(PluginGuid).PatchAll(Assembly.GetExecutingAssembly());
             gameObject.AddComponent<AssistBehaviour>();
             gameObject.AddComponent<AssistMenu>();
+            gameObject.AddComponent<EnemySpacing>();
 
             VerifyPatches();
 
@@ -80,6 +96,7 @@ namespace SilksongAssist
             Verify(typeof(GameManager), "PauseGameToggle", 1);
             Verify(typeof(InventoryPaneInput), "GetInventoryButtonPressed", 1);
             Verify(typeof(InventoryPaneInput), "GetInventoryInputPressed", 1);
+            Verify(typeof(tk2dSpriteAnimator), "Play", 3);
         }
 
         private static void Verify(Type type, string methodName, int parameterCount)

@@ -56,6 +56,12 @@ namespace SilksongAssist
                 AssistPlugin.InvulnerabilityMultiplier, 1f, 5f, 0.25f, "x"));
             _rows.Add(new FloatRow("Your damage to enemies", "Raise it to clear crowded waves faster.",
                 AssistPlugin.EnemyDamageMultiplier, 0.5f, 5f, 0.25f, "x"));
+            _rows.Add(new FloatRow("Gap between enemy attacks",
+                "Stretches enemy recovery pauses, so they attack less often. 1 = vanilla.",
+                AssistPlugin.RecoveryDelayMultiplier, 1f, 3f, 0.1f, "x"));
+            _rows.Add(new FloatRow("Enemy wind-up speed",
+                "Playback speed of anticipation animations. 0.5 = twice as long to react. 1 = vanilla.",
+                AssistPlugin.TelegraphSpeed, 0.2f, 1f, 0.05f, "x"));
             _rows.Add(new FloatRow("Slow-mo speed", "Time scale while slow motion is on. 0.5 = half speed. Toggle it with L3 in game.",
                 AssistPlugin.SlowMoFactor, 0.1f, 1f, 0.05f, "x"));
         }
@@ -252,13 +258,13 @@ namespace SilksongAssist
             _scroll = GUILayout.BeginScrollView(_scroll);
 
             Section("Combat");
-            for (int i = 0; i < 5; i++)
+            for (int i = 0; i < 7; i++)
             {
                 DrawRow(i);
             }
 
             Section("Slow motion");
-            DrawRow(5);
+            DrawRow(7);
 
             GUILayout.Space(12f);
             GUILayout.Label("D-pad or left stick: move   Left/Right: adjust   A: toggle   B: close   L3: slow-mo   F8: menu", _hint);

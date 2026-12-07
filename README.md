@@ -42,6 +42,9 @@ Edit while the game is closed, or use the in-game menu.
 | `Combat.AffectsPlatformingHazards` | false | Also apply the damage multiplier to spikes, acid, lava, steam, etc. |
 | `Combat.InvulnerabilityMultiplier` | 2 | Length of the invincibility window after a hit. The main forgiveness knob. |
 | `Combat.EnemyDamageMultiplier` | 1 | Damage Hornet deals; raise to clear crowds faster. |
+| `Combat.EnemyRecoveryDelay` | 1.6 | Stretches enemy recovery/idle pauses, so attacks come less often. |
+| `Combat.EnemyTelegraphSpeed` | 0.5 | Playback speed of enemy anticipation animations; 0.5 doubles reaction time. |
+| `Combat.MinTelegraphSeconds` | 0.35 | Floor for how long a wind-up stays visible. |
 | `SlowMo.Hotkey` | F9 | Keyboard key that toggles slow motion. Any `UnityEngine.KeyCode` name. |
 | `SlowMo.Factor` | 0.5 | Time scale while slow motion is on. |
 | `Menu.Hotkey` | F8 | Keyboard key that opens the menu. Any `UnityEngine.KeyCode` name. |
