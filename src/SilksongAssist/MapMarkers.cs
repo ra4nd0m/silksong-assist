@@ -58,7 +58,7 @@ namespace SilksongAssist
             }
 
             GameMap map = UnityEngine.Object.FindAnyObjectByType<GameMap>(FindObjectsInactive.Include);
-            bool mapOpen = map != null && map.isActiveAndEnabled;
+            bool mapOpen = IsMapVisible(map);
             if (!mapOpen)
             {
                 if (_map != null)
@@ -316,7 +316,7 @@ namespace SilksongAssist
 
         private void OnGUI()
         {
-            if (_map == null || !_map.isActiveAndEnabled || _markers.Count == 0)
+            if (!IsMapVisible(_map) || _markers.Count == 0)
             {
                 return;
             }
@@ -366,6 +366,17 @@ namespace SilksongAssist
             }
 
             _markers.Clear();
+        }
+
+        private static bool IsMapVisible(GameMap map)
+        {
+            if (map == null || !map.isActiveAndEnabled)
+            {
+                return false;
+            }
+
+            CanvasGroup group = map.GetComponentInParent<CanvasGroup>();
+            return group == null || (group.gameObject.activeInHierarchy && group.alpha > 0.01f);
         }
     }
 }
