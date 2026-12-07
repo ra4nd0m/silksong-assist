@@ -84,21 +84,12 @@ namespace SilksongAssist
             _rows.Add(new FloatRow("Enemy attack speed",
                 "Slows the swing itself, for enemies whose wind-up is baked into the attack. 1 = vanilla.",
                 AssistPlugin.AttackAnimSpeed, 0.3f, 1f, 0.05f, "x", AssistPlugin.EnableAttackAnim));
-            _rows.Add(new BoolRow("Map: uncollected",
-                "Draw map markers for collectibles you have not picked up.",
-                AssistPlugin.ShowMapMissing));
-            _rows.Add(new BoolRow("Map: collected",
-                "Also draw markers for collectibles you already have.",
-                AssistPlugin.ShowMapCollected));
-            _rows.Add(new BoolRow("Map: shards & spools",
-                "Include mask shards and spool fragments.",
-                AssistPlugin.ShowMapUpgrades));
-            _rows.Add(new BoolRow("Map: lockets",
-                "Include memory lockets.",
-                AssistPlugin.ShowMapLockets));
-            _rows.Add(new BoolRow("Map: mementos",
-                "Include mementos.",
-                AssistPlugin.ShowMapMementos));
+            _rows.Add(new BoolRow("Map: found items",
+                "Draw markers for collectibles you already picked up.",
+                AssistPlugin.ShowMapFoundOnly));
+            _rows.Add(new BoolRow("Map: also missing",
+                "Also draw markers for what you have not found yet (map-o-matic mode).",
+                AssistPlugin.ShowMapAlsoMissing));
             _rows.Add(new FloatRow("Slow-mo speed", "Time scale while slow motion is on. Toggle it with L3 in game.",
                 AssistPlugin.SlowMoFactor, 0.1f, 1f, 0.05f, "x", null));
             _rows.Add(new BoolRow("Log enemy animations",
@@ -106,9 +97,9 @@ namespace SilksongAssist
                 AssistPlugin.LogEnemyAnimations));
         }
 
-        private const int SlowMoRow = 17;
+        private const int SlowMoRow = 14;
         private const int MapRow = 12;
-        private const int DebugRow = 18;
+        private const int DebugRow = 15;
 
         private void Update()
         {
@@ -373,7 +364,7 @@ namespace SilksongAssist
             GUI.Label(new Rect(panel.x + 30f, panel.y + 54f, panel.width - 60f, 24f),
                 "The game is frozen while this is open. Changes apply immediately.", _subtitle);
 
-            Rect view = new Rect(panel.x + 20f, panel.y + 88f, panel.width - 40f, panel.height - 88f - 34f);
+            Rect view = new Rect(panel.x + 20f, panel.y + 88f, panel.width - 40f, panel.height - 88f - 48f);
             _viewport = view.height;
 
             if (Event.current.type == EventType.ScrollWheel)
@@ -420,8 +411,17 @@ namespace SilksongAssist
             GUI.EndGroup();
 
             // The legend sits outside the scroll area so it cannot be scrolled off.
-            GUI.Label(new Rect(panel.x + 24f, panel.y + panel.height - 30f, panel.width - 48f, 24f),
-                "D-pad/left stick: move   Left/Right: adjust   A: toggle   X: hook on/off   Y: reset   B: close   L3: slow-mo",
+            float footerY = panel.y + panel.height - 44f;
+            Color previousFooter = GUI.color;
+            GUI.color = new Color(0f, 0f, 0f, 0.45f);
+            GUI.DrawTexture(new Rect(panel.x + 12f, footerY - 4f, panel.width - 24f, 42f), Texture2D.whiteTexture);
+            GUI.color = previousFooter;
+
+            GUI.Label(new Rect(panel.x + 24f, footerY, panel.width - 48f, 18f),
+                "D-pad / left stick: move    Left/Right: adjust    A: toggle    X: hook on/off    Y: reset",
+                _hint);
+            GUI.Label(new Rect(panel.x + 24f, footerY + 17f, panel.width - 48f, 18f),
+                "B: close    L3: slow-mo    F8: menu",
                 _hint);
         }
 

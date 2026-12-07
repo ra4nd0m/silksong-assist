@@ -42,11 +42,8 @@ namespace SilksongAssist
         internal static ConfigEntry<bool> EnableSilkGain;
         internal static ConfigEntry<float> DropMultiplier;
         internal static ConfigEntry<bool> EnableDropMultiplier;
-        internal static ConfigEntry<bool> ShowMapMissing;
-        internal static ConfigEntry<bool> ShowMapCollected;
-        internal static ConfigEntry<bool> ShowMapUpgrades;
-        internal static ConfigEntry<bool> ShowMapLockets;
-        internal static ConfigEntry<bool> ShowMapMementos;
+        internal static ConfigEntry<bool> ShowMapFoundOnly;
+        internal static ConfigEntry<bool> ShowMapAlsoMissing;
         internal static ConfigEntry<string> SlowMoKeyName;
         internal static ConfigEntry<float> SlowMoFactor;
         internal static ConfigEntry<string> MenuKeyName;
@@ -133,20 +130,11 @@ namespace SilksongAssist
             EnableDropMultiplier = Config.Bind("Combat", "DropMultiplierEnabled", true,
                 "Master switch for drop scaling. Keeps the value when switched off.");
 
-            ShowMapMissing = Config.Bind("Map", "ShowUncollected", true,
-                "Draw map markers for collectibles that have not been picked up yet.");
+            ShowMapFoundOnly = Config.Bind("Map", "ShowFound", true,
+                "Draw markers for collectibles you already picked up.");
 
-            ShowMapCollected = Config.Bind("Map", "ShowCollected", false,
-                "Draw map markers for collectibles that are already collected.");
-
-            ShowMapUpgrades = Config.Bind("Map", "ShowShardsAndSpools", true,
-                "Show mask shards and spool fragments on the map.");
-
-            ShowMapLockets = Config.Bind("Map", "ShowLockets", true,
-                "Show memory lockets on the map.");
-
-            ShowMapMementos = Config.Bind("Map", "ShowMementos", true,
-                "Show mementos on the map.");
+            ShowMapAlsoMissing = Config.Bind("Map", "AlsoShowMissing", false,
+                "Also draw markers for collectibles you have not found yet (map-o-matic mode).");
 
             SlowMoKeyName = Config.Bind(
                 "SlowMo", "Hotkey", "F9",

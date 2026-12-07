@@ -40,6 +40,7 @@ namespace SilksongAssist
         private Transform _mapRoot;
         private float _timer;
         private Sprite _sprite;
+        private SpriteRenderer Reference;
 
         private void Update()
         {
@@ -136,6 +137,29 @@ namespace SilksongAssist
                 }
             }
 
+            Reference = null;
+            for (int i = 0; i < scenes.Length && Reference == null; i++)
+            {
+                GameMapScene scene = scenes[i];
+                if (scene == null)
+                {
+                    continue;
+                }
+
+                Reference = scene.GetComponent<SpriteRenderer>();
+                if (Reference == null)
+                {
+                    Reference = scene.GetComponentInChildren<SpriteRenderer>(true);
+                }
+            }
+
+            if (Reference != null)
+            {
+                AssistPlugin.Log.LogInfo(
+                    $"[map] marker reference '{Reference.name}' layer {LayerMask.LayerToName(Reference.gameObject.layer)} " +
+                    $"sorting '{Reference.sortingLayerName}' order {Reference.sortingOrder} scale {Reference.transform.lossyScale}");
+            }
+
             for (int i = 0; i < _placements.Count; i++)
             {
                 Placement placement = _placements[i];
@@ -173,19 +197,33 @@ namespace SilksongAssist
                 GameObject markerObject = new GameObject("AssistMarker");
                 markerObject.transform.SetParent(_mapRoot, false);
                 markerObject.transform.localPosition = new Vector3(mapPos.x, mapPos.y, -1f);
-                markerObject.transform.localScale = Vector3.one * 0.12f;
+                markerObject.transform.localScale = Vector3.one * 0.4f;
+                markerObject.layer = Reference != null ? Reference.gameObject.layer : map.gameObject.layer;
 
                 SpriteRenderer renderer = markerObject.AddComponent<SpriteRenderer>();
                 renderer.sprite = Sprite;
                 renderer.color = ColourFor(placement);
-                renderer.sortingOrder = 100;
+                if (Reference != null)
+                {
+                    renderer.sortingLayerID = Reference.sortingLayerID;
+                    renderer.sortingOrder = Reference.sortingOrder + 5;
+                }
+                else
+                {
+                    renderer.sortingOrder = 100;
+                }
 
                 _markers.Add(new Marker { Object = markerObject, Renderer = renderer, Placement = placement });
             }
 
             if (_markers.Count > 0)
             {
-                AssistPlugin.Log.LogInfo($"Map markers: {_markers.Count} markers placed");
+                Marker first = _markers[0];
+                Transform t = first.Object.transform;
+                AssistPlugin.Log.LogInfo(
+                    $"Map markers: {_markers.Count} placed; first at {t.localPosition} scale {t.localScale} " +
+                    $"layer {LayerMask.LayerToName(first.Object.layer)} sorting '{first.Renderer.sortingLayerName}'/{first.Renderer.sortingOrder} " +
+                    $"colour {first.Renderer.color}");
             }
 
             UpdateVisibility();
@@ -224,22 +262,11 @@ namespace SilksongAssist
         private static bool IsTracked(Placement placement)
         {
             string item = placement.Item ?? string.Empty;
-            if (item.Contains("Mask Shard") || item.Contains("Spool Fragment"))
-            {
-                return AssistPlugin.ShowMapUpgrades.Value;
-            }
-
-            if (item.Contains("Crest Socket Unlocker"))
-            {
-                return AssistPlugin.ShowMapLockets.Value;
-            }
-
-            if (placement.Category == "CollectableItemMemento" || item.Contains("Memento"))
-            {
-                return AssistPlugin.ShowMapMementos.Value;
-            }
-
-            return false;
+            return item.Contains("Mask Shard")
+                || item.Contains("Spool Fragment")
+                || item.Contains("Crest Socket Unlocker")
+                || placement.Category == "CollectableItemMemento"
+                || item.Contains("Memento");
         }
 
         private static Color ColourFor(Placement placement)
@@ -265,6 +292,9 @@ namespace SilksongAssist
 
         private void UpdateVisibility()
         {
+            bool showFound = AssistPlugin.ShowMapFoundOnly.Value;
+            bool showMissing = AssistPlugin.ShowMapAlsoMissing.Value;
+
             for (int i = 0; i < _markers.Count; i++)
             {
                 Marker marker = _markers[i];
@@ -274,12 +304,55 @@ namespace SilksongAssist
                 }
 
                 bool found = SaveState.IsFound(marker.Placement.Scene, marker.Placement.Id);
-                bool visible = found ? AssistPlugin.ShowMapCollected.Value : AssistPlugin.ShowMapMissing.Value;
+                bool visible = found ? showFound : showMissing;
                 if (marker.Object.activeSelf != visible)
                 {
                     marker.Object.SetActive(visible);
                 }
             }
+        }
+
+        private GUIStyle _legendBackground;
+
+        private void OnGUI()
+        {
+            if (_map == null || !_map.isActiveAndEnabled || _markers.Count == 0)
+            {
+                return;
+            }
+
+            if (_legendBackground == null)
+            {
+                _legendBackground = new GUIStyle(GUI.skin.box);
+                _legendBackground.normal.textColor = Color.clear;
+            }
+
+            Rect panel = new Rect(Screen.width - 232f, 96f, 208f, 116f);
+            Color previous = GUI.color;
+            GUI.color = new Color(0f, 0f, 0f, 0.55f);
+            GUI.DrawTexture(panel, Texture2D.whiteTexture);
+            GUI.color = previous;
+
+            GUIStyle label = new GUIStyle(GUI.skin.label) { fontSize = 12 };
+            label.normal.textColor = Color.white;
+            GUI.Label(new Rect(panel.x + 8f, panel.y + 4f, panel.width - 16f, 18f), "Collectibles", label);
+
+            Legend(panel, 1, new Color(1f, 0.42f, 0.42f), "Mask Shard");
+            Legend(panel, 2, new Color(0.55f, 0.8f, 1f), "Spool Fragment");
+            Legend(panel, 3, new Color(1f, 0.86f, 0.4f), "Memory Locket");
+            Legend(panel, 4, new Color(0.82f, 0.62f, 1f), "Memento");
+        }
+
+        private static void Legend(Rect panel, int row, Color colour, string text)
+        {
+            Color previous = GUI.color;
+            GUI.color = colour;
+            GUI.DrawTexture(new Rect(panel.x + 10f, panel.y + 10f + row * 20f, 12f, 12f), Texture2D.whiteTexture);
+            GUI.color = previous;
+
+            GUIStyle label = new GUIStyle(GUI.skin.label) { fontSize = 12 };
+            label.normal.textColor = new Color(0.9f, 0.9f, 0.9f);
+            GUI.Label(new Rect(panel.x + 28f, panel.y + 4f + row * 20f, panel.width - 36f, 20f), text, label);
         }
 
         private void Clear()
