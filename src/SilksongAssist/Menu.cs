@@ -30,6 +30,8 @@ namespace SilksongAssist
         private bool _comboWasHeld;
         private bool _loggedStartup;
         private float _armedAt;
+        private bool _padMode;
+        private Vector3 _lastMousePosition;
 
         private bool _codexOpen;
         private bool _fontApplied;
@@ -62,7 +64,66 @@ namespace SilksongAssist
             _menuKey = ParseKey(AssistPlugin.MenuKeyName.Value);
             AssistPlugin.MenuKeyName.SettingChanged += (_, __) => _menuKey = ParseKey(AssistPlugin.MenuKeyName.Value);
             _armedAt = Time.unscaledTime + 2f;
+            _padMode = InputManager.ActiveDevice != null;
             BuildRows();
+        }
+
+        private static readonly InputControlType[] PadActivityButtons =
+        {
+            InputControlType.Action1,
+            InputControlType.Action2,
+            InputControlType.Action3,
+            InputControlType.Action4,
+            InputControlType.Start,
+            InputControlType.Select,
+            InputControlType.Back,
+            InputControlType.DPadUp,
+            InputControlType.DPadDown,
+            InputControlType.DPadLeft,
+            InputControlType.DPadRight,
+            InputControlType.LeftBumper,
+            InputControlType.RightBumper,
+            InputControlType.LeftStickButton,
+            InputControlType.RightStickButton,
+        };
+
+        /// <summary>
+        /// Which set of prompts to show. Pads that stay "active" in InControl after
+        /// the mouse takes over would otherwise keep the footer on gamepad glyphs.
+        /// </summary>
+        private void TrackInputMode()
+        {
+            for (int i = 0; i < PadActivityButtons.Length; i++)
+            {
+                if (Gamepad.Pressed(PadActivityButtons[i]))
+                {
+                    _padMode = true;
+                    return;
+                }
+            }
+
+            if (Mathf.Abs(Gamepad.LeftStickX) > 0.35f || Mathf.Abs(Gamepad.LeftStickY) > 0.35f)
+            {
+                _padMode = true;
+                return;
+            }
+
+            Vector3 mouse = Input.mousePosition;
+            bool mouseMoved = (mouse - _lastMousePosition).sqrMagnitude > 6f;
+            _lastMousePosition = mouse;
+
+            if (mouseMoved
+                || Input.GetMouseButton(0)
+                || Input.GetMouseButton(1)
+                || Input.GetKeyDown(KeyCode.UpArrow)
+                || Input.GetKeyDown(KeyCode.DownArrow)
+                || Input.GetKeyDown(KeyCode.LeftArrow)
+                || Input.GetKeyDown(KeyCode.RightArrow)
+                || Input.GetKeyDown(KeyCode.Return)
+                || Input.GetKeyDown(KeyCode.Escape))
+            {
+                _padMode = false;
+            }
         }
 
         private void BuildRows()
@@ -204,6 +265,7 @@ namespace SilksongAssist
         private void Update()
         {
             ComboHeld = Gamepad.MenuComboHeld;
+            TrackInputMode();
 
             if (!_loggedStartup && InputHandler.Instance != null && InputHandler.Instance.inputActions != null)
             {
@@ -647,12 +709,13 @@ namespace SilksongAssist
             GUI.DrawTexture(new Rect(panel.x + 12f, footerY - 4f, panel.width - 24f, footerHeight), Texture2D.whiteTexture);
             GUI.color = previous;
 
-            bool pad = InputManager.ActiveDevice != null;
-            HintLine(panel, footerY + 2f, lineHeight,
-                new[] { "", "D-pad / stick: move", "", "Left/Right: adjust", "a", "toggle", "x", "hook on/off" });
+            bool pad = _padMode;
+            HintLine(panel, footerY + 2f, lineHeight, pad
+                ? new[] { "", "D-pad / stick: move", "", "Left/Right: adjust", "a", "toggle", "x", "hook on/off" }
+                : new[] { "", "Arrows / WASD: move", "", "Left/Right: adjust", "", "Enter: toggle", "", "X: hook on/off" });
             HintLine(panel, footerY + lineHeight + 2f, lineHeight, pad
                 ? new[] { "y", "reset", "b", "close", "", "L3: slow-mo", "start", "", "select", "menu" }
-                : new[] { "y", "reset", "b", "close", "", "L3: slow-mo", "", "F8: menu" });
+                : new[] { "", "R: reset", "", "Esc: close", "", "F9: slow-mo", "", "F8: menu" });
         }
 
         private void HintLine(Rect panel, float y, float lineHeight, string[] parts)
