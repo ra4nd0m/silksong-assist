@@ -378,6 +378,7 @@ namespace SilksongAssist
             _open = true;
             OpenForPatches = true;
             SetGameInputEnabled(false);
+            SetGameMouseTracking(false);
             _freeze = TimeManager.CreateTimeControl(0f);
             Cursor.visible = true;
             Cursor.lockState = CursorLockMode.None;
@@ -386,6 +387,7 @@ namespace SilksongAssist
         }
 
         private bool? _previousInputEnabled;
+        private bool? _previousMouseInput;
 
         private void SetGameInputEnabled(bool enabled)
         {
@@ -408,6 +410,31 @@ namespace SilksongAssist
             }
         }
 
+        /// <summary>
+        /// Stops the game's EventSystem reacting to the pointer while our menu is
+        /// open, the same way the game's own menus do it. Clicks never reach it,
+        /// but hover tracking still followed the cursor.
+        /// </summary>
+        private void SetGameMouseTracking(bool enabled)
+        {
+            UIManager manager = UIManager.instance;
+            if (manager == null || manager.inputModule == null)
+            {
+                return;
+            }
+
+            if (!enabled)
+            {
+                _previousMouseInput ??= manager.inputModule.allowMouseInput;
+                manager.inputModule.allowMouseInput = false;
+            }
+            else if (_previousMouseInput.HasValue)
+            {
+                manager.inputModule.allowMouseInput = _previousMouseInput.Value;
+                _previousMouseInput = null;
+            }
+        }
+
         private void Close()
         {
             if (!_open)
@@ -419,6 +446,7 @@ namespace SilksongAssist
             OpenForPatches = false;
             _codexOpen = false;
             SetGameInputEnabled(true);
+            SetGameMouseTracking(true);
             if (_freeze != null)
             {
                 _freeze.Release();
