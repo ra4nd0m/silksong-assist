@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using HutongGames.PlayMaker;
 using UnityEngine;
@@ -5,17 +6,19 @@ using UnityEngine;
 namespace SilksongAssist
 {
     /// <summary>
-    /// Reads the enemy's current PlayMaker state so we can tell a body standing
-    /// around from a body that is actively swinging something.
+    /// Reads PlayMaker state directly instead of trusting animation names: an
+    /// enemy is attacking when its active state looks like an attack, and it is
+    /// winding up when its state leads into one of those attack states.
     /// </summary>
     internal static class EnemyState
     {
         private static readonly Regex Attacking =
-            new Regex("attack|slash|stab|lunge|charge|roll|spit|shoot|fire|bite|swipe|strike|pounce|leap|dash",
+            new Regex("attack|slash|stab|lunge|charge|roll|spit|shoot|fire|bite|swipe|strike|pounce|leap|dash|" +
+                      "slam|smash|swing|throw|cast|hammer|club|claw|sting|beam|burst",
                 RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
         private static readonly Regex Benign =
-            new Regex("check|range|test|idle|pause|recover|walk|patrol|search|alert",
+            new Regex("check|range|test|idle|pause|recover|walk|patrol|search|alert|turn|land|fall",
                 RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
         private static readonly Regex Anticipating =
@@ -24,14 +27,9 @@ namespace SilksongAssist
 
         internal static bool IsAttacking(GameObject enemy)
         {
-            if (enemy == null)
+            foreach (FsmState state in ActiveStates(enemy))
             {
-                return false;
-            }
-
-            foreach (string state in ActiveStates(enemy))
-            {
-                if (Attacking.IsMatch(state) && !Benign.IsMatch(state))
+                if (Attacking.IsMatch(state.Name) && !Benign.IsMatch(state.Name))
                 {
                     return true;
                 }
@@ -42,35 +40,58 @@ namespace SilksongAssist
 
         internal static bool IsAnticipating(GameObject enemy)
         {
-            if (enemy == null)
+            foreach (FsmState state in ActiveStates(enemy))
             {
-                return false;
-            }
-
-            foreach (string state in ActiveStates(enemy))
-            {
-                if (Anticipating.IsMatch(state))
+                string name = state.Name;
+                if (Anticipating.IsMatch(name))
                 {
                     return true;
+                }
+
+                if (Benign.IsMatch(name) || Attacking.IsMatch(name))
+                {
+                    continue;
+                }
+
+                // No telling name? Then judge by where the state leads: a state
+                // whose only future is "Slam" is a wind-up regardless of its label.
+                FsmTransition[] transitions = state.Transitions;
+                if (transitions == null)
+                {
+                    continue;
+                }
+
+                for (int i = 0; i < transitions.Length; i++)
+                {
+                    string to = transitions[i] == null ? null : transitions[i].ToState;
+                    if (!string.IsNullOrEmpty(to) && Attacking.IsMatch(to))
+                    {
+                        return true;
+                    }
                 }
             }
 
             return false;
         }
 
-        private static System.Collections.Generic.IEnumerable<string> ActiveStates(GameObject go)
+        private static IEnumerable<FsmState> ActiveStates(GameObject go)
         {
+            if (go == null)
+            {
+                yield break;
+            }
+
             PlayMakerFSM[] fsms = go.GetComponentsInChildren<PlayMakerFSM>(true);
             for (int i = 0; i < fsms.Length; i++)
             {
                 PlayMakerFSM fsm = fsms[i];
-                if (fsm == null)
+                if (fsm == null || fsm.Fsm == null)
                 {
                     continue;
                 }
 
-                string state = fsm.ActiveStateName;
-                if (!string.IsNullOrEmpty(state))
+                FsmState state = fsm.Fsm.ActiveState;
+                if (state != null && !string.IsNullOrEmpty(state.Name))
                 {
                     yield return state;
                 }
