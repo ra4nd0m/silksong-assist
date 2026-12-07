@@ -561,10 +561,12 @@ namespace SilksongAssist
             GUI.DrawTexture(new Rect(panel.x + 12f, footerY - 4f, panel.width - 24f, footerHeight), Texture2D.whiteTexture);
             GUI.color = previous;
 
+            bool pad = InputManager.ActiveDevice != null;
             HintLine(panel, footerY + 2f, lineHeight,
                 new[] { "", "D-pad / stick: move", "", "Left/Right: adjust", "a", "toggle", "x", "hook on/off" });
-            HintLine(panel, footerY + lineHeight + 2f, lineHeight,
-                new[] { "y", "reset", "b", "close", "", "L3: slow-mo", "", "F8: menu" });
+            HintLine(panel, footerY + lineHeight + 2f, lineHeight, pad
+                ? new[] { "y", "reset", "b", "close", "", "L3: slow-mo", "start", "", "select", "menu" }
+                : new[] { "y", "reset", "b", "close", "", "L3: slow-mo", "", "F8: menu" });
         }
 
         private void HintLine(Rect panel, float y, float lineHeight, string[] parts)
@@ -606,7 +608,7 @@ namespace SilksongAssist
                 GUIStyle style = _footerText ?? _hint;
                 float width = style.CalcSize(new GUIContent(text)).x;
                 GUI.Label(new Rect(x, y, width + 4f, lineHeight), text, style);
-                x += width + 16f * k;
+                x += width + (text.Length == 0 ? 3f : 16f) * k;
             }
         }
 
@@ -634,6 +636,10 @@ namespace SilksongAssist
                     return ps ? skins.ps4square : skins.x;
                 case "y":
                     return ps ? skins.ps4triangle : skins.y;
+                case "start":
+                    return ps && skins.options != null ? skins.options : skins.start;
+                case "select":
+                    return ps && skins.share != null ? skins.share : skins.select;
                 default:
                     return null;
             }
