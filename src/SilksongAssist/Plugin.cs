@@ -42,6 +42,11 @@ namespace SilksongAssist
         internal static ConfigEntry<bool> EnableSilkGain;
         internal static ConfigEntry<float> DropMultiplier;
         internal static ConfigEntry<bool> EnableDropMultiplier;
+        internal static ConfigEntry<bool> ShowMapMissing;
+        internal static ConfigEntry<bool> ShowMapCollected;
+        internal static ConfigEntry<bool> ShowMapUpgrades;
+        internal static ConfigEntry<bool> ShowMapLockets;
+        internal static ConfigEntry<bool> ShowMapMementos;
         internal static ConfigEntry<string> SlowMoKeyName;
         internal static ConfigEntry<float> SlowMoFactor;
         internal static ConfigEntry<string> MenuKeyName;
@@ -128,6 +133,21 @@ namespace SilksongAssist
             EnableDropMultiplier = Config.Bind("Combat", "DropMultiplierEnabled", true,
                 "Master switch for drop scaling. Keeps the value when switched off.");
 
+            ShowMapMissing = Config.Bind("Map", "ShowUncollected", true,
+                "Draw map markers for collectibles that have not been picked up yet.");
+
+            ShowMapCollected = Config.Bind("Map", "ShowCollected", false,
+                "Draw map markers for collectibles that are already collected.");
+
+            ShowMapUpgrades = Config.Bind("Map", "ShowShardsAndSpools", true,
+                "Show mask shards and spool fragments on the map.");
+
+            ShowMapLockets = Config.Bind("Map", "ShowLockets", true,
+                "Show memory lockets on the map.");
+
+            ShowMapMementos = Config.Bind("Map", "ShowMementos", true,
+                "Show mementos on the map.");
+
             SlowMoKeyName = Config.Bind(
                 "SlowMo", "Hotkey", "F9",
                 "Key that toggles slow motion. Any UnityEngine.KeyCode name, e.g. F9, LeftAlt, CapsLock.");
@@ -146,6 +166,7 @@ namespace SilksongAssist
             gameObject.AddComponent<EnemySpacing>();
             gameObject.AddComponent<ProjectilePacer>();
             gameObject.AddComponent<MapProbe>();
+            gameObject.AddComponent<MapMarkers>();
 
             VerifyPatches();
 

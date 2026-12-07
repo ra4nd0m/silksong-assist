@@ -84,6 +84,21 @@ namespace SilksongAssist
             _rows.Add(new FloatRow("Enemy attack speed",
                 "Slows the swing itself, for enemies whose wind-up is baked into the attack. 1 = vanilla.",
                 AssistPlugin.AttackAnimSpeed, 0.3f, 1f, 0.05f, "x", AssistPlugin.EnableAttackAnim));
+            _rows.Add(new BoolRow("Map: uncollected",
+                "Draw map markers for collectibles you have not picked up.",
+                AssistPlugin.ShowMapMissing));
+            _rows.Add(new BoolRow("Map: collected",
+                "Also draw markers for collectibles you already have.",
+                AssistPlugin.ShowMapCollected));
+            _rows.Add(new BoolRow("Map: shards & spools",
+                "Include mask shards and spool fragments.",
+                AssistPlugin.ShowMapUpgrades));
+            _rows.Add(new BoolRow("Map: lockets",
+                "Include memory lockets.",
+                AssistPlugin.ShowMapLockets));
+            _rows.Add(new BoolRow("Map: mementos",
+                "Include mementos.",
+                AssistPlugin.ShowMapMementos));
             _rows.Add(new FloatRow("Slow-mo speed", "Time scale while slow motion is on. Toggle it with L3 in game.",
                 AssistPlugin.SlowMoFactor, 0.1f, 1f, 0.05f, "x", null));
             _rows.Add(new BoolRow("Log enemy animations",
@@ -91,8 +106,9 @@ namespace SilksongAssist
                 AssistPlugin.LogEnemyAnimations));
         }
 
-        private const int SlowMoRow = 12;
-        private const int DebugRow = 13;
+        private const int SlowMoRow = 17;
+        private const int MapRow = 12;
+        private const int DebugRow = 18;
 
         private void Update()
         {
@@ -385,6 +401,11 @@ namespace SilksongAssist
                     GUI.Label(new Rect(4f, y, view.width - 8f, SectionHeight), "Slow motion", _section);
                     y += SectionHeight;
                 }
+                else if (i == MapRow)
+                {
+                    GUI.Label(new Rect(4f, y, view.width - 8f, SectionHeight), "Map", _section);
+                    y += SectionHeight;
+                }
                 else if (i == DebugRow)
                 {
                     GUI.Label(new Rect(4f, y, view.width - 8f, SectionHeight), "Debug", _section);
@@ -406,7 +427,7 @@ namespace SilksongAssist
 
         private float ComputeContentHeight()
         {
-            return _rows.Count * RowHeight + SectionHeight * 3f + 12f;
+            return _rows.Count * RowHeight + SectionHeight * 4f + 12f;
         }
 
         private void DrawRow(int index, Rect rect, float contentWidth)
