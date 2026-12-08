@@ -29,6 +29,22 @@ menu.
 - **L3** (left stick click) or **F9**: toggle slow motion.
 - Mouse works too: hover selects a row, double-click its label to switch that hook.
 
+## A Note on Accessibility
+
+I love Silksong. I love its world, its combat, its exploration, and the freedom to experiment with different builds.
+
+But I firmly believe accessibility should have been part of the game from day one.
+
+Difficulty is a design choice. Accessibility is about giving people the means to experience that design. Some players need longer reaction windows, less visual clutter, or more forgiving combat timing. Telling them to "git gud" solves nothing.
+
+And telling players to rely on mods is hardly an answer. Console players don't have that luxury, and nobody should need technical knowledge to make a game accessible.
+
+Building a house with nothing but stairs and telling someone who needs a ramp to install one themselves doesn't make the house accessible.
+
+Silksong Assist exists because these options should have been there from the beginning.
+
+Play however you want. The challenge is yours to choose.
+
 ## What it does
 
 **Survivability** - incoming enemy damage scales down, body contact stops
