@@ -75,6 +75,10 @@ the parts you care about stays reachable without scrolling past the rest.
 `plugins/presets`. Load preset cycles that folder with left/right and applies the
 chosen file with A, so a set of settings can be swapped or shared as one file.
 
+**Localisation** - interface strings come from `plugins/Localization/<code>.json`,
+keyed by the English text. `auto` follows the game's language; a missing file or
+entry simply falls back to English. Russian ships as the first translation.
+
 **Tool codex** - a read-only page in the menu listing every tool's damage, damage
 effects (shredding, spearing, searing), poison and zap ticks, silk cost, cooldown
 and capacity, plus your current nail damage, crest and equipped tools. Values are
@@ -149,6 +153,7 @@ menu. Values are kept when a hook's master switch is off.
 | `SlowMo.Hotkey` | F9 | Keyboard key for slow motion. |
 | `SlowMo.Factor` | 0.5 | Time scale while slow motion is on. |
 | `Menu.Hotkey` | F8 | Keyboard key for the menu. |
+| `Menu.Language` | auto | Interface language; auto follows the game, otherwise a file from plugins/Localization. |
 | `Map.ShowFound` | true | Draw markers for collected collectibles. |
 | `Map.AlsoShowMissing` | false | Also draw uncollected ones (map-o-matic mode). |
 | `Map.MarkerScale` | 1 | Size multiplier for map markers. |

@@ -1,0 +1,152 @@
+{
+  "Combat": "Бой",
+  "Quality of life": "Комфорт",
+  "Map": "Карта",
+  "Slow motion": "Замедление",
+  "Debug": "Отладка",
+  "Presets": "Пресеты",
+  "The game is frozen while this is open. Changes apply immediately.": "Игра остановлена, пока меню открыто. Изменения применяются сразу.",
+
+  "Ignore body contact": "Игнорировать контактный урон",
+  "Bumping into an idle enemy does nothing. Attacks still connect.": "Касание спокойного врага не ранит. Атаки по-прежнему работают.",
+
+  "Incoming damage": "Получаемый урон",
+  "Scales what enemy attacks do to you. 1 = vanilla, 0 = nothing.": "Множитель урона от атак врагов. 1 = как в игре, 0 = без урона.",
+
+  "Also scale platforming hazards": "Учитывать ловушки платформинга",
+  "Applies the damage scale to spikes, acid, lava, steam and the like.": "Применять множитель к шипам, кислоте, лаве, пару и подобному.",
+
+  "Invincibility after a hit": "Неуязвимость после удара",
+  "How long you stay safe after taking damage.": "Сколько вы остаётесь в безопасности после урона.",
+
+  "Your damage to enemies": "Ваш урон по врагам",
+  "Raise it to clear crowded waves faster.": "Повысьте, чтобы быстрее разбирать толпы.",
+
+  "Silk from hits": "Шёлк за удары",
+  "Scales silk earned from landing hits, so faster kills don't starve your silk. 1 = vanilla.": "Множитель шёлка за попадания, чтобы быстрые убийства не оставляли без шёлка. 1 = как в игре.",
+
+  "Rosaries & shards": "Росарии и осколки",
+  "Scales rosaries and shell shards gained, cutting grind. 1 = vanilla.": "Множитель получаемых росариев и осколков панциря — меньше гринда. 1 = как в игре.",
+
+  "Gap between enemy attacks": "Пауза между атаками врагов",
+  "Stretches enemy recovery pauses, so they attack less often. 1 = vanilla.": "Растягивает паузы восстановления врагов — они атакуют реже. 1 = как в игре.",
+
+  "Enemy wind-up speed": "Скорость замаха врагов",
+  "Playback speed of anticipation animations. 0.5 = twice as long to react.": "Скорость анимаций подготовки. 0.5 = вдвое больше времени на реакцию.",
+
+  "Projectile speed": "Скорость снарядов",
+  "Flight speed; slower shots keep the same arc and reach. 0.5 = half speed.": "Скорость полёта; медленные снаряды сохраняют дугу и дальность. 0.5 = вдвое медленнее.",
+
+  "Projectile density": "Плотность снарядов",
+  "Share of enemy projectiles that spawn at all. 1 = every shot, 0.6 = six in ten.": "Доля снарядов врагов, которые вообще появляются. 1 = все, 0.6 = шесть из десяти.",
+
+  "Enemy attack speed": "Скорость атаки врагов",
+  "Slows the swing itself, for enemies whose wind-up is baked into the attack. 1 = vanilla.": "Замедляет сам удар у врагов, чья подготовка встроена в атаку. 1 = как в игре.",
+
+  "Enemy health bars": "Полоски здоровья врагов",
+  "Small bar with numbers under nearby enemies; a wider one under bosses.": "Небольшая полоска с числами под ближними врагами; широкая — под боссами.",
+
+  "Health bar size": "Размер полосок здоровья",
+  "Scales the enemy health bars and their numbers.": "Масштаб полосок здоровья врагов и их чисел.",
+
+  "Only damaged enemies": "Только раненные враги",
+  "Hide the bar until an enemy has actually been hit.": "Скрывать полоску, пока враг не получил урон.",
+
+  "Boss bars": "Полоски боссов",
+  "Wider bar with the boss name, for health managers a boss scene lists.": "Широкая полоска с именем босса для целей, указанных сценой босса.",
+
+  "Reduce flashes (experimental)": "Уменьшить вспышки (эксперим.)",
+  "Caps the brightness of hit, pickup and effect flashes. Not fully validated yet; X switches it off and keeps the value.": "Ограничивает яркость вспышек от ударов, подбора и эффектов. Ещё не полностью проверено; X отключает, сохраняя значение.",
+
+  "Cheap healing": "Дешёвое лечение",
+  "Healing costs a share of the spool based on how many masks you are missing.": "Лечение стоит часть клубка в зависимости от нехватки масок.",
+
+  "Free one-silk abilities": "Бесплатные приёмы за 1 шёлк",
+  "Clawline, Swift Step and similar moves cost nothing.": "Коготь-нить, Стремительный шаг и подобные приёмы ничего не стоят.",
+
+  "Equip anywhere": "Смена снаряжения везде",
+  "Change tools and crests without sitting at a bench.": "Меняйте инструменты и гербы без скамьи.",
+
+  "No delivery timers": "Без таймеров доставки",
+  "Delivery wishes stop running their failure clock.": "У доставок больше нет таймера провала.",
+
+  "Instant map updates": "Мгновенное обновление карты",
+  "Opening the quick map updates it when you carry the Quill.": "Быстрая карта обновляется при открытии, если у вас есть перо.",
+
+  "Keep rosaries on death": "Сохранять росарии при смерти",
+  "Your balance survives death and the corpse is cleared.": "Баланс переживает смерть, а кокон очищается.",
+
+  "Shop prices": "Цены у торговцев",
+  "Multiplier on what vendors charge. 1 = vanilla.": "Множитель цен торговцев. 1 = как в игре.",
+
+  "Station prices": "Цены станций",
+  "Multiplier on fast-travel station fares. 1 = vanilla.": "Множитель платы за быстрые перемещения. 1 = как в игре.",
+
+  "Map: found items": "Карта: найденное",
+  "Draw markers for collectibles you already picked up.": "Показывать метки уже подобранных предметов.",
+
+  "Map: also missing": "Карта: ещё и ненайденное",
+  "Also draw markers for what you have not found yet (map-o-matic mode).": "Показывать и то, что вы ещё не нашли (режим карто-мата).",
+
+  "Map: marker size": "Карта: размер меток",
+  "Scales the collectible icons on the map.": "Масштаб значков предметов на карте.",
+
+  "Map: legend size": "Карта: размер легенды",
+  "Scales the map legend panel.": "Масштаб панели легенды карты.",
+
+  "Map: player marker": "Карта: метка игрока",
+  "Show Hornet on the map without equipping the Compass tool.": "Показывать Хорнет на карте без инструмента Компас.",
+
+  "Map: valuables": "Карта: ценности",
+  "Also mark rosary and shard stashes, Pale Oil and Bellhome upgrades.": "Отмечать тайники росариев и осколков, Бледное масло и улучшения дома.",
+
+  "Map: relics": "Карта: реликвии",
+  "Also mark relics such as records, eggs and cylinders.": "Отмечать реликвии: записи, яйца, цилиндры.",
+
+  "Map: keys": "Карта: ключи",
+  "Also mark keys.": "Отмечать ключи.",
+
+  "Slow-mo speed": "Скорость замедления",
+  "Time scale while slow motion is on. Toggle it with L3 in game.": "Масштаб времени при замедлении. Включается на L3 в игре.",
+
+  "Log enemy animations": "Логировать анимации врагов",
+  "Writes every enemy clip and FSM state to the log, for wind-ups that still feel instant.": "Пишет в лог клипы и состояния FSM врагов — для замахов, которые всё ещё кажутся мгновенными.",
+
+  "Game font": "Шрифт игры",
+  "Draw this menu with the game's own Trajan font, read from the installed files.": "Рисовать меню шрифтом Trajan из установленной игры.",
+
+  "Text size": "Размер текста",
+  "Scales all menu text. 1 = the original sizes.": "Масштаб всего текста меню. 1 = исходный.",
+
+  "Language": "Язык",
+  "auto follows the game; otherwise a file from plugins/Localization.": "auto — как в игре; иначе файл из plugins/Localization.",
+
+  "Tool codex": "Кодекс инструментов",
+  "Damage, cost and effects for every tool, plus your current nail and crest.": "Урон, стоимость и эффекты всех инструментов, а также ваш игл и герб.",
+
+  "Save preset": "Сохранить пресет",
+  "Writes every current setting to a new JSON file in plugins/presets.": "Записывает все текущие настройки в новый JSON в plugins/presets.",
+
+  "Load preset": "Загрузить пресет",
+  "Left/right picks a file in plugins/presets; A applies it.": "Влево/вправо выбирает файл в plugins/presets; A применяет.",
+  "no presets yet": "пресетов пока нет",
+
+  "D-pad / stick: move": "Крестовина / стик: выбор",
+  "Left/Right: adjust": "Влево/вправо: изменить",
+  "toggle": "переключить",
+  "hook on/off": "хук вкл/выкл",
+  "reset": "сброс",
+  "close": "закрыть",
+  "L3: slow-mo": "L3: замедление",
+  "menu": "меню",
+  "Arrows / WASD: move": "Стрелки / WASD: выбор",
+  "Enter: toggle": "Enter: переключить",
+  "X: hook on/off": "X: хук вкл/выкл",
+  "R: reset": "R: сброс",
+  "Esc: close": "Esc: закрыть",
+  "F9: slow-mo": "F9: замедление",
+  "F8: menu": "F8: меню",
+  "equipped": "надето",
+  "Live values, read from the running game. Nothing here is editable.": "Живые значения из запущенной игры. Здесь ничего не редактируется.",
+  "D-pad / left stick: scroll    B: back    L3: slow-mo    F8: close": "Крестовина / стик: прокрутка    B: назад    L3: замедление    F8: закрыть"
+}

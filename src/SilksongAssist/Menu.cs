@@ -252,6 +252,9 @@ namespace SilksongAssist
             _rows.Add(new FloatRow("Text size",
                 "Scales all menu text. 1 = the original sizes.",
                 AssistPlugin.FontScale, 0.8f, 1.6f, 0.05f, "x", null));
+            _rows.Add(new LanguageRow("Language",
+                "auto follows the game; otherwise a file from plugins/Localization.",
+                AssistPlugin.Language));
             _rows.Add(new ActionRow("Tool codex",
                 "Damage, cost and effects for every tool, plus your current nail and crest.",
                 OpenCodex));
@@ -720,7 +723,7 @@ namespace SilksongAssist
 
             GUI.Label(new Rect(panel.x + 28f, panel.y + 14f, panel.width - 56f, 40f), "Silksong Assist", _title);
             GUI.Label(new Rect(panel.x + 30f, panel.y + 54f, panel.width - 60f, 24f),
-                "The game is frozen while this is open. Changes apply immediately.", _subtitle);
+                Loc.T("The game is frozen while this is open. Changes apply immediately."), _subtitle);
 
             float footerLine = (_hint != null ? _hint.fontSize : 12) * 1.35f;
             float footerHeight = footerLine * 2f + 16f * (_styleScale <= 0f ? 1f : _styleScale);
@@ -878,7 +881,7 @@ namespace SilksongAssist
 
                 GUIStyle style = _footerText ?? _hint;
                 float width = style.CalcSize(new GUIContent(text)).x;
-                GUI.Label(new Rect(x, y, width + 4f, lineHeight), text, style);
+                GUI.Label(new Rect(x, y, width + 4f, lineHeight), Loc.T(text), style);
                 x += width + (text.Length == 0 ? 3f : 16f) * k;
             }
         }
@@ -1013,7 +1016,7 @@ namespace SilksongAssist
 
         private void DrawCodex(Rect panel)
         {
-            GUI.Label(new Rect(panel.x + 28f, panel.y + 12f, panel.width - 56f, 40f), "Tool codex", _title);
+            GUI.Label(new Rect(panel.x + 28f, panel.y + 12f, panel.width - 56f, 40f), Loc.T("Tool codex"), _title);
             GUI.Label(new Rect(panel.x + 30f, panel.y + 50f, panel.width - 60f, 22f), ToolCodex.Summary(), _subtitle);
             GUI.Label(new Rect(panel.x + 30f, panel.y + 70f, panel.width - 60f, 22f), ToolCodex.EquippedLine(), _subtitle);
 
@@ -1050,7 +1053,7 @@ namespace SilksongAssist
 
                 if (entry.Equipped)
                 {
-                    GUI.Label(new Rect(row.x + row.width - 100f * k, row.y + 6f * k, 92f * k, 24f * k), "equipped", _hint);
+                    GUI.Label(new Rect(row.x + row.width - 100f * k, row.y + 6f * k, 92f * k, 24f * k), Loc.T("equipped"), _hint);
                 }
 
                 GUI.Label(new Rect(row.x + 12f * k, row.y + 28f * k, row.width - 24f * k, 24f * k), entry.Stats, _hint);
@@ -1066,9 +1069,9 @@ namespace SilksongAssist
             GUI.color = footer;
 
             GUI.Label(new Rect(panel.x + 24f, footerY, panel.width - 48f, 18f),
-                "Live values, read from the running game. Nothing here is editable.", _hint);
+                Loc.T("Live values, read from the running game. Nothing here is editable."), _hint);
             GUI.Label(new Rect(panel.x + 24f, footerY + 17f, panel.width - 48f, 18f),
-                "D-pad / left stick: scroll    B: back    L3: slow-mo    F8: close", _hint);
+                Loc.T("D-pad / left stick: scroll    B: back    L3: slow-mo    F8: close"), _hint);
         }
 
         private float ComputeContentHeight()
@@ -1108,7 +1111,7 @@ namespace SilksongAssist
             GUI.color = previous;
 
             bool collapsed = _collapsed[_visible[index].Section];
-            string title = (collapsed ? "+ " : "- ") + SectionTitles[_visible[index].Section];
+            string title = (collapsed ? "+ " : "- ") + Loc.T(SectionTitles[_visible[index].Section]);
             GUI.Label(new Rect(rect.x + 4f, rect.y, contentWidth, rect.height), title, _section);
 
             if (GUI.Button(rect, GUIContent.none, GUIStyle.none))
@@ -1170,7 +1173,7 @@ namespace SilksongAssist
 
             float labelY = rect.y + 6f * k;
             float hintY = labelY + 24f * k;
-            string name = _rows[_visible[index].Row].Name;
+            string name = Loc.T(_rows[_visible[index].Row].Name);
             GUI.Label(new Rect(textX, labelY, textWidth, 24f * k), name, _label);
 
             if (selected)
@@ -1182,7 +1185,7 @@ namespace SilksongAssist
             }
 
             GUI.Label(new Rect(textX, hintY, textWidth, Mathf.Max(16f, rect.height - (hintY - rect.y) - 4f * k)),
-                _rows[_visible[index].Row].Description, _hint);
+                Loc.T(_rows[_visible[index].Row].Description), _hint);
 
             float controlsRight = rect.x + contentWidth - 8f;
             float resetW = 58f * k;
@@ -1240,6 +1243,14 @@ namespace SilksongAssist
                     {
                         _selected = index;
                         presetRow.Activate();
+                    }
+                    break;
+
+                case LanguageRow languageRow:
+                    if (LineButton(new Rect(resetX - 160f * k - 8f * k, ctrlY, 160f * k, ctrlH), languageRow.Current, _button))
+                    {
+                        _selected = index;
+                        languageRow.Adjust(1);
                     }
                     break;
             }
@@ -1427,6 +1438,77 @@ namespace SilksongAssist
             }
         }
 
+        private sealed class LanguageRow : Row
+        {
+            private readonly ConfigEntry<string> _entry;
+            private readonly List<string> _options = new List<string>();
+            private int _index;
+
+            public LanguageRow(string name, string description, ConfigEntry<string> entry)
+                : base(name, description)
+            {
+                _entry = entry;
+                Reset();
+            }
+
+            public string Current => _options.Count == 0 ? "auto" : _options[_index];
+
+            public override bool SupportsToggle => false;
+
+            public override bool IsOn => false;
+
+            public override void ToggleOnOff()
+            {
+            }
+
+            public override void Adjust(int direction)
+            {
+                if (_options.Count == 0)
+                {
+                    return;
+                }
+
+                _index = (_index + direction + _options.Count) % _options.Count;
+                _entry.Value = _options[_index];
+                Loc.Reload();
+            }
+
+            public override void Activate()
+            {
+                Adjust(1);
+            }
+
+            public override void Reset()
+            {
+                _options.Clear();
+                _options.Add("auto");
+
+                try
+                {
+                    string folder = Path.Combine(Paths.PluginPath, "Localization");
+                    if (Directory.Exists(folder))
+                    {
+                        foreach (string file in Directory.GetFiles(folder, "*.json"))
+                        {
+                            _options.Add(Path.GetFileNameWithoutExtension(file).ToLowerInvariant());
+                        }
+
+                        if (_options.Count > 2)
+                        {
+                            _options.Sort(1, _options.Count - 1, StringComparer.OrdinalIgnoreCase);
+                        }
+                    }
+                }
+                catch (Exception error)
+                {
+                    AssistPlugin.Log.LogWarning($"Language list failed: {error.Message}");
+                }
+
+                string current = string.IsNullOrEmpty(_entry.Value) ? "auto" : _entry.Value.ToLowerInvariant();
+                _index = Math.Max(0, _options.IndexOf(current));
+            }
+        }
+
         private sealed class PresetRow : Row
         {
             private readonly Func<List<string>> _files;
@@ -1443,7 +1525,7 @@ namespace SilksongAssist
             }
 
             public string Current => _list == null || _list.Count == 0
-                ? "no presets yet"
+                ? Loc.T("no presets yet")
                 : System.IO.Path.GetFileNameWithoutExtension(_list[_index]);
 
             public override bool SupportsToggle => false;

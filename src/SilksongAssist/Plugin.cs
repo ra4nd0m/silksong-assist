@@ -58,6 +58,7 @@ namespace SilksongAssist
         internal static ConfigEntry<string> SlowMoKeyName;
         internal static ConfigEntry<float> SlowMoFactor;
         internal static ConfigEntry<string> MenuKeyName;
+        internal static ConfigEntry<string> Language;
         internal static ConfigEntry<bool> UseGameFont;
         internal static ConfigEntry<bool> ReduceFlashes;
         internal static ConfigEntry<float> FlashStrength;
@@ -206,6 +207,10 @@ namespace SilksongAssist
             MenuKeyName = Config.Bind(
                 "Menu", "Hotkey", "F8",
                 "Key that opens the in-game menu. Any UnityEngine.KeyCode name.");
+
+            Language = Config.Bind(
+                "Menu", "Language", "auto",
+                "Interface language. auto follows the game; otherwise a file name from plugins/Localization, such as en or ru.");
 
             UseGameFont = Config.Bind(
                 "Menu", "UseGameFont", true,

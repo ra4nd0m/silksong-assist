@@ -38,6 +38,10 @@
       <HintPath>$(ManagedDir)\TeamCherry.TK2D.dll</HintPath>
       <Private>false</Private>
     </Reference>
+    <Reference Include="TeamCherry.Localization">
+      <HintPath>$(ManagedDir)\TeamCherry.Localization.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
     <Reference Include="UnityEngine">
       <HintPath>$(ManagedDir)\UnityEngine.dll</HintPath>
       <Private>false</Private>
