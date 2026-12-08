@@ -70,16 +70,25 @@ namespace SilksongAssist
                 return;
             }
 
+            HealthManager manager = fsm.GetComponentInParent<HealthManager>();
+            string enemyName = manager != null ? manager.gameObject.name : fsm.gameObject.name;
+
             foreach (FsmState state in states)
             {
-                if (state == null || string.IsNullOrEmpty(state.Name) || !RecoveryState.IsMatch(state.Name))
+                if (state == null || string.IsNullOrEmpty(state.Name))
                 {
                     continue;
                 }
 
-                // Never stretch a spawn or wake pause; that reads as the enemy
-                // arriving late rather than attacking less often.
-                if (EnemyState.IsAppearanceName(state.Name))
+                // Exact table first; the regex only covers enemies the manifest
+                // does not know about yet.
+                StateKind kind = EnemyManifest.Classify(enemyName, fsm.FsmName, state.Name);
+                bool recovery = kind == StateKind.Recovery
+                    || (kind == StateKind.Unknown
+                        && RecoveryState.IsMatch(state.Name)
+                        && !EnemyState.IsAppearanceName(state.Name));
+
+                if (!recovery)
                 {
                     continue;
                 }

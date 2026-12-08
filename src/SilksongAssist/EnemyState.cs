@@ -38,9 +38,9 @@ namespace SilksongAssist
 
         internal static bool IsAppearing(GameObject enemy)
         {
-            foreach (FsmState state in ActiveStates(enemy))
+            foreach (ActiveEntry entry in ActiveStates(enemy))
             {
-                if (IsAppearanceName(state.Name))
+                if (IsAppearanceName(entry.State.Name))
                 {
                     return true;
                 }
@@ -51,9 +51,21 @@ namespace SilksongAssist
 
         internal static bool IsAttacking(GameObject enemy)
         {
-            foreach (FsmState state in ActiveStates(enemy))
+            foreach (ActiveEntry entry in ActiveStates(enemy))
             {
-                if (Attacking.IsMatch(state.Name) && !Benign.IsMatch(state.Name))
+                string name = entry.State.Name;
+                StateKind kind = EnemyManifest.Classify(enemy.name, entry.Fsm.FsmName, name);
+                if (kind == StateKind.Attack)
+                {
+                    return true;
+                }
+
+                if (kind != StateKind.Unknown)
+                {
+                    continue;
+                }
+
+                if (Attacking.IsMatch(name) && !Benign.IsMatch(name))
                 {
                     return true;
                 }
@@ -116,9 +128,21 @@ namespace SilksongAssist
 
         internal static bool IsAnticipating(GameObject enemy)
         {
-            foreach (FsmState state in ActiveStates(enemy))
+            foreach (ActiveEntry entry in ActiveStates(enemy))
             {
+                FsmState state = entry.State;
                 string name = state.Name;
+                StateKind kind = EnemyManifest.Classify(enemy.name, entry.Fsm.FsmName, name);
+                if (kind == StateKind.Anticipation)
+                {
+                    return true;
+                }
+
+                if (kind != StateKind.Unknown)
+                {
+                    continue;
+                }
+
                 if (Appearing.IsMatch(name))
                 {
                     continue;
@@ -155,7 +179,13 @@ namespace SilksongAssist
             return false;
         }
 
-        private static IEnumerable<FsmState> ActiveStates(GameObject go)
+        private struct ActiveEntry
+        {
+            public PlayMakerFSM Fsm;
+            public FsmState State;
+        }
+
+        private static IEnumerable<ActiveEntry> ActiveStates(GameObject go)
         {
             if (go == null)
             {
@@ -174,7 +204,7 @@ namespace SilksongAssist
                 FsmState state = fsm.Fsm.ActiveState;
                 if (state != null && !string.IsNullOrEmpty(state.Name))
                 {
-                    yield return state;
+                    yield return new ActiveEntry { Fsm = fsm, State = state };
                 }
             }
         }
