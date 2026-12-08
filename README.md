@@ -235,3 +235,13 @@ Delete `SilksongAssist.dll` from `BepInEx/plugins`, or remove BepInEx entirely
 The map markers use the game's own item sprites. `tools/extract_map_icons.py`
 pulls them from the sprite atlases into `BepInEx/plugins/icons/`; without those
 PNGs the overlay falls back to coloured dots.
+
+## License
+
+Silksong Assist is released under the **GNU General Public License v3.0** — see
+`LICENSE`. If you redistribute it, or a modified version, it has to stay under the
+same licence and carry the source.
+
+The game itself, its sprites, fonts and audio are Team Cherry's and are not
+covered by that licence. Nothing of theirs is bundled here: the icon extractor and
+the font loader read them from the player's own installation at runtime.
