@@ -216,7 +216,12 @@ dotnet build -c Release
 ```
 
 The project references the game's own assemblies via `GameDir` in
-`SilksongAssist.csproj`.
+`SilksongAssist.csproj`. It defaults to the usual Steam install; point it elsewhere
+without editing the file:
+
+```
+dotnet build -c Release -p:GameDir="D:\SteamLibrary\steamapps\common\Hollow Knight Silksong"
+```
 
 ## Known limits
 
