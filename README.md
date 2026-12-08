@@ -60,7 +60,8 @@ is remembered per enemy, and the bars only appear for things already on screen.
 
 **Reduced flashes (experimental)** - sprite hit, pickup and effect flashes are scaled down rather
 than removed, so feedback is still visible without the strobe. The multiplier
-covers `SpriteFlash` and shared-material flash groups.
+covers `SpriteFlash`, shared-material flash groups, the full-screen white flash
+(`SimpleSpriteFade`) and the bench-rest flash.
 
 **Quality of life** - healing costs a share of the spool based on missing masks,
 single-silk abilities are free, tools can be swapped anywhere, delivery wishes stop

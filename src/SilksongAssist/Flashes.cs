@@ -47,4 +47,34 @@ namespace SilksongAssist
             }
         }
     }
+
+    /// <summary>
+    /// The full-screen white flash is a SimpleSpriteFade lerping towards its
+    /// fade-in colour. Dimming that colour keeps the transition without the
+    /// whole screen going white.
+    /// </summary>
+    [HarmonyPatch(typeof(SimpleSpriteFade), "Awake")]
+    internal static class WhiteFlashFadePatch
+    {
+        private static void Postfix(SimpleSpriteFade __instance)
+        {
+            if (!FlashControl.Active)
+            {
+                return;
+            }
+
+            Color colour = __instance.fadeInColor;
+            colour.a *= FlashControl.Strength;
+            __instance.fadeInColor = colour;
+        }
+    }
+
+    [HarmonyPatch(typeof(SpriteFlash), "flashBenchRest")]
+    internal static class BenchRestFlashPatch
+    {
+        private static bool Prefix()
+        {
+            return !FlashControl.Active;
+        }
+    }
 }
