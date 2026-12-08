@@ -27,7 +27,7 @@ menu.
 - **Y** (Triangle) or **R**: reset the selected setting to its default.
 - **B** (or Backspace/Esc): close, or step back out of the codex.
 - **L3** (left stick click) or **F9**: toggle slow motion.
-- Mouse works too.
+- Mouse works too: hover selects a row, double-click its label to switch that hook.
 
 ## What it does
 

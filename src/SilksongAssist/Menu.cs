@@ -1156,25 +1156,55 @@ namespace SilksongAssist
             float textWidth = contentWidth - 350f * k;
             float textX = rect.x + 12f * k;
 
-            // Only value rows get a checkbox: on a plain on/off row the button on
-            // the right already is the switch, and two controls just fight for room.
-            if (_rows[_visible[index].Row] is FloatRow && _rows[_visible[index].Row].SupportsToggle)
-            {
-                bool on = _rows[_visible[index].Row].IsOn;
-                bool next = GUI.Toggle(new Rect(rect.x + 10f * k, ctrlY + 5f * k, 22f * k, 22f * k), on, string.Empty);
-                if (next != on)
-                {
-                    _selected = index;
-                    _rows[_visible[index].Row].ToggleOnOff();
-                }
+            Row row = _rows[_visible[index].Row];
+            bool lit = row.SupportsToggle && row.IsOn;
 
-                textX += 30f * k;
+            // The checkbox used to sit where the selection diamonds now are, so
+            // the row itself is the switch: double-clicking the label toggles it.
+            if (!_padMode
+                && Event.current.type == EventType.MouseDown
+                && Event.current.button == 0
+                && Event.current.clickCount >= 2
+                && row.SupportsToggle
+                && new Rect(rect.x, rect.y, textWidth + 12f * k, rect.height).Contains(Event.current.mousePosition))
+            {
+                _selected = index;
+                row.ToggleOnOff();
+                Event.current.Use();
             }
 
             float labelY = rect.y + 6f * k;
             float hintY = labelY + 24f * k;
-            string name = Loc.T(_rows[_visible[index].Row].Name);
+            string name = Loc.T(row.Name);
+
+            if (lit)
+            {
+                // Silver bloom: the same label drawn a hair offset, very faint,
+                // reads as a glow at these sizes without a shader.
+                Color glow = GUI.color;
+                GUI.color = new Color(0.86f, 0.9f, 1f, 0.18f);
+                float[] offsets = { -1.5f, 1.5f, 0f, 0f };
+                for (int g = 0; g < offsets.Length; g++)
+                {
+                    float offsetX = offsets[g] * k;
+                    float offsetY = g < 2 ? 0f : (g == 2 ? -1.5f : 1.5f) * k;
+                    GUI.Label(new Rect(textX + offsetX, labelY + offsetY, textWidth, 24f * k), name, _label);
+                }
+
+                GUI.color = glow;
+                DrawLine(
+                    new Rect(rect.x + 2f * k, rect.y + 8f * k, 2f * k, rect.height - 16f * k),
+                    new Color(0.86f, 0.9f, 1f, 0.55f));
+            }
+
+            Color textColour = GUI.color;
+            if (lit)
+            {
+                GUI.color = new Color(0.9f, 0.94f, 1f);
+            }
+
             GUI.Label(new Rect(textX, labelY, textWidth, 24f * k), name, _label);
+            GUI.color = textColour;
 
             if (selected)
             {
