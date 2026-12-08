@@ -211,6 +211,11 @@ python tools/save_state.py --save "<save path>" --out state.json
 `tools/dump_enemies.py` produces a catalogue of every enemy, hazard and
 projectile with its components and full FSM graph.
 
+`tools/build_manifest.py` folds that catalogue into `data/windup_manifest.json`:
+for each enemy, per FSM, the states classified as anticipation, attack and
+recovery. The mod prefers this exact table and falls back to name matching for
+anything it does not cover.
+
 ### Icon extractor
 
 The map overlay draws the game's own item icons, but no Team Cherry art is
