@@ -25,6 +25,11 @@ namespace SilksongAssist
     /// </summary>
     internal static class EnemyManifest
     {
+        private sealed class ManifestFile
+        {
+            public Dictionary<string, Dictionary<string, RawEntry>> enemies { get; set; }
+        }
+
         private sealed class RawEntry
         {
             public List<string> anticipation { get; set; }
@@ -102,6 +107,19 @@ namespace SilksongAssist
             return Enemies.ContainsKey(Normalise(enemyName));
         }
 
+        private static bool _warned;
+
+        private static void WarnOnce(string message)
+        {
+            if (!_warned)
+            {
+                _warned = true;
+                AssistPlugin.Log.LogWarning(message);
+            }
+
+            _retryAt = Time.unscaledTime + 30f;
+        }
+
         private static void NoteMissing(string key)
         {
             if (!AssistPlugin.LogEnemyAnimations.Value || key.Length == 0 || !LoggedMissing.Add(key))
@@ -123,22 +141,20 @@ namespace SilksongAssist
             string path = Path.Combine(Paths.PluginPath, "windup_manifest.json");
             if (!File.Exists(path))
             {
-                AssistPlugin.Log.LogWarning($"Manifest: {path} missing, falling back to name heuristics");
+                WarnOnce($"Manifest: {path} missing, falling back to name heuristics");
                 return;
             }
 
             try
             {
-                Dictionary<string, Dictionary<string, RawEntry>> parsed =
-                    JsonConvert.DeserializeObject<Dictionary<string, Dictionary<string, RawEntry>>>(
-                        File.ReadAllText(path));
-
-                if (parsed == null)
+                ManifestFile parsed = JsonConvert.DeserializeObject<ManifestFile>(File.ReadAllText(path));
+                if (parsed == null || parsed.enemies == null)
                 {
+                    WarnOnce($"Manifest: {path} has no enemies object");
                     return;
                 }
 
-                foreach (KeyValuePair<string, Dictionary<string, RawEntry>> enemy in parsed)
+                foreach (KeyValuePair<string, Dictionary<string, RawEntry>> enemy in parsed.enemies)
                 {
                     Dictionary<string, Entry> fsms = new Dictionary<string, Entry>(StringComparer.Ordinal);
                     foreach (KeyValuePair<string, RawEntry> fsm in enemy.Value)
@@ -173,7 +189,7 @@ namespace SilksongAssist
             }
             catch (Exception error)
             {
-                AssistPlugin.Log.LogWarning($"Manifest: failed to read {path}: {error.Message}");
+                WarnOnce($"Manifest: failed to read {path}: {error.Message}");
             }
         }
     }
