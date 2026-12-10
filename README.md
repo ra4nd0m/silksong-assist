@@ -11,9 +11,9 @@ it can be turned off without losing the value it was tuned to.
 
 ## Install
 
-Copy `SilksongAssist.dll` into `<game folder>/BepInEx/plugins/`, start the game
-once, then edit `BepInEx/config/elena.silksong.assist.cfg` or use the in-game
-menu.
+Copy `SilksongAssist.dll` and `windup_manifest.json` into
+`<game folder>/BepInEx/plugins/`, start the game once, then edit
+`BepInEx/config/elena.silksong.assist.cfg` or use the in-game menu.
 
 ## Controls
 
@@ -214,7 +214,8 @@ projectile with its components and full FSM graph.
 `tools/build_manifest.py` folds that catalogue into `data/windup_manifest.json`:
 for each enemy, per FSM, the states classified as anticipation, attack and
 recovery. The mod prefers this exact table and falls back to name matching for
-anything it does not cover.
+anything it does not cover. The build copies the file next to the DLL, so it
+ships with the plugin.
 
 ### Icon extractor
 
@@ -233,7 +234,7 @@ Without the icons the overlay falls back to coloured dots, so the mod still work
 ## Build
 
 ```
-dotnet build -c Release
+dotnet build src/SilksongAssist/SilksongAssist.csproj -c Release
 ```
 
 The project references the game's own assemblies via `GameDir` in
@@ -241,7 +242,7 @@ The project references the game's own assemblies via `GameDir` in
 without editing the file:
 
 ```
-dotnet build -c Release -p:GameDir="D:\SteamLibrary\steamapps\common\Hollow Knight Silksong"
+dotnet build src/SilksongAssist/SilksongAssist.csproj -c Release -p:GameDir="D:\SteamLibrary\steamapps\common\Hollow Knight Silksong"
 ```
 
 ## Known limits

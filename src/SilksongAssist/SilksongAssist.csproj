@@ -84,4 +84,12 @@
     </Reference>
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Runtime lookup table read from BepInEx/plugins/windup_manifest.json. -->
+    <Content Include="..\..\data\windup_manifest.json">
+      <Link>windup_manifest.json</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
 </Project>
