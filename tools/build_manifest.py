@@ -25,9 +25,9 @@ ANTICIPATION = re.compile(r"antic|windup|wind up|telegraph|tell|prep|ready|raise
 APPEARING = re.compile(r"spawn|appear|emerge|birth|awaken|wake|rise|hatch|dormant|sleep|unfurl|roost|intro", re.IGNORECASE)
 RECOVERY = re.compile(r"recover|pause|cooldown|cool down|breather", re.IGNORECASE)
 # Names that look like attacks but are really phase markers or wind-ups.
-NOT_ATTACK = re.compile(r"(end|start|type|dir|pos|to|pullback|antic|windup)", re.IGNORECASE)
+NOT_ATTACK = re.compile(r"\b(end|start|type|dir|pos|to|pullback|antic|windup)\b", re.IGNORECASE)
 # Guard or cleanup states that structurally lead into attacks but never telegraph.
-NOT_ANTICIPATION = re.compile(r"^(can end|stop|end)|end$", re.IGNORECASE)
+NOT_ANTICIPATION = re.compile(r"^(can end|stop|end)\b|\bend$", re.IGNORECASE)
 
 CLONE = re.compile(r"\(Clone\)$")
 NUMBERED = re.compile(r" \(\d+\)$")
