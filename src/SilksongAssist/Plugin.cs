@@ -284,7 +284,7 @@ namespace SilksongAssist
 
         private static void VerifyPatches()
         {
-            Verify(typeof(HeroController), "TakeDamage", 5);
+            Verify(typeof(HeroController), "TakeDamage", 6);
             Verify(typeof(HeroController), "StartInvulnerable", 1);
             Verify(typeof(HealthManager), "Hit", 1);
             Verify(typeof(GameManager), "PauseGameToggle", 1);
