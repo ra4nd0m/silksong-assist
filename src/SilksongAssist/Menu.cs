@@ -371,6 +371,8 @@ namespace SilksongAssist
 
         private void Update()
         {
+            ToolCodex.MaybeDump();
+
             ComboHeld = Gamepad.MenuComboHeld;
             TrackInputMode();
 
