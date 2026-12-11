@@ -27,6 +27,14 @@ namespace SilksongAssist
                 return false;
             }
 
+            // Live game state first: the save on disk is only written when the
+            // player rests, so a pickup made a minute ago would otherwise still
+            // look uncollected until the next session.
+            if (TryLive(scene, id, out bool live))
+            {
+                return live;
+            }
+
             RefreshIfNeeded();
             if (_persistent == null)
             {
@@ -36,6 +44,31 @@ namespace SilksongAssist
             return _persistent.TryGetValue(scene, out Dictionary<string, bool> values)
                 && values.TryGetValue(id, out bool value)
                 && value;
+        }
+
+        private static bool TryLive(string scene, string id, out bool found)
+        {
+            found = false;
+            try
+            {
+                SceneData data = SceneData.instance;
+                if (data == null || data.PersistentBools == null)
+                {
+                    return false;
+                }
+
+                if (!data.PersistentBools.TryGetValue(scene, id, out PersistentItemData<bool> item) || item == null)
+                {
+                    return false;
+                }
+
+                found = item.Value;
+                return true;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
         }
 
         private static void RefreshIfNeeded()

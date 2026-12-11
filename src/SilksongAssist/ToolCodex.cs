@@ -67,6 +67,29 @@ namespace SilksongAssist
             }
         }
 
+        private static bool _dumped;
+
+        /// <summary>One-shot census used while datamining new content.</summary>
+        internal static void MaybeDump()
+        {
+            if (_dumped || !AssistPlugin.LogEnemyAnimations.Value || ToolItemManager.Instance == null)
+            {
+                return;
+            }
+
+            List<Entry> entries = Build();
+            if (entries.Count == 0)
+            {
+                return;
+            }
+
+            _dumped = true;
+            foreach (Entry entry in entries)
+            {
+                AssistPlugin.Log.LogInfo($"[tool] {entry.Name} | {entry.Stats} | {entry.Description}");
+            }
+        }
+
         internal static List<Entry> Build()
         {
             List<Entry> entries = new List<Entry>();
@@ -112,6 +135,15 @@ namespace SilksongAssist
             if (string.IsNullOrEmpty(name))
             {
                 name = tool.name;
+            }
+
+            try
+            {
+                description = tool.Description;
+            }
+            catch (Exception)
+            {
+                // Descriptions are localised and may be missing.
             }
 
             StringBuilder stats = new StringBuilder();
