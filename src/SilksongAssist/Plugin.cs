@@ -302,13 +302,12 @@ namespace SilksongAssist
             Verify(typeof(FlashMaterialGroup), "Update", 0);
             Verify(typeof(PlayerData), "TakeSilk", 1);
             Verify(typeof(InventoryItemToolManager), "CanChangeEquips", 0);
-            Verify(typeof(InventoryItemToolManager), "CanChangeEquips", 2);
+            Verify(typeof(InventoryItemToolManager), "CanChangeEquips", 3);
             Verify(typeof(InventoryPaneList), "OnClosingInventory", 0);
             Verify(typeof(HeroController), "TickDeliveryItems", 0);
             Verify(typeof(GameMap), "TryOpenQuickMap", 1);
             Verify(typeof(HeroController), "Die", 2);
             Verify(typeof(ShopItem), "get_Cost", 0);
-            Verify(typeof(DialogueYesNoBox), "Open", 13);
         }
 
         private static void Verify(Type type, string methodName, int parameterCount)

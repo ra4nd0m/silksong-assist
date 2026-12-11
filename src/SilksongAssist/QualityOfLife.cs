@@ -54,7 +54,12 @@ namespace SilksongAssist
     }
 
     [HarmonyPatch(typeof(InventoryItemToolManager), "CanChangeEquips",
-        new[] { typeof(ToolItemType), typeof(InventoryItemToolManager.CanChangeEquipsTypes) })]
+        new[]
+        {
+            typeof(ToolItemType),
+            typeof(InventoryItemToolManager.CanChangeEquipsTypes),
+            typeof(TeamCherry.Localization.LocalisedString)
+        })]
     internal static class EquipAnywhereTypedPatch
     {
         private static bool Prefix(ref bool __result)

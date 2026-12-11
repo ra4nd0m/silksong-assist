@@ -25,7 +25,7 @@ namespace SilksongAssist
     /// Lets the death sequence run untouched, then puts the balance back and
     /// empties the corpse, so no corpse-restoring trip is required.
     /// </summary>
-    [HarmonyPatch(typeof(HeroController), "Die", new[] { typeof(bool), typeof(bool) })]
+    [HarmonyPatch(typeof(HeroController), "Die")]
     internal static class KeepRosariesPatch
     {
         private static void Postfix(ref IEnumerator __result)
@@ -117,55 +117,6 @@ namespace SilksongAssist
             if (AssistPlugin.ShopPricesEnabled.Value)
             {
                 __result = Prices.Scale(__result, AssistPlugin.ShopPriceMultiplier.Value);
-            }
-        }
-    }
-
-    /// <summary>
-    /// Station fares are passed to a yes/no prompt. The overload is located by its
-    /// shape, and only prompts that mention rosaries are scaled.
-    /// </summary>
-    [HarmonyPatch]
-    internal static class StationPricePatch
-    {
-        private static readonly string[] RosaryWords = { "rosar", "rosár", "rosari", "розар" };
-
-        private static MethodBase TargetMethod()
-        {
-            foreach (MethodInfo method in typeof(DialogueYesNoBox).GetMethods(
-                BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic))
-            {
-                ParameterInfo[] parameters = method.GetParameters();
-                if (method.Name == "Open"
-                    && parameters.Length == 13
-                    && parameters[4].ParameterType == typeof(CurrencyType)
-                    && parameters[5].ParameterType == typeof(int))
-                {
-                    return method;
-                }
-            }
-
-            return null;
-        }
-
-        private static void Prefix(string text, CurrencyType currencyType, ref int currencyAmount)
-        {
-            if (!AssistPlugin.StationPricesEnabled.Value
-                || currencyType != CurrencyType.Money
-                || currencyAmount <= 0
-                || string.IsNullOrEmpty(text))
-            {
-                return;
-            }
-
-            string lower = text.ToLowerInvariant();
-            for (int i = 0; i < RosaryWords.Length; i++)
-            {
-                if (lower.Contains(RosaryWords[i]))
-                {
-                    currencyAmount = Prices.Scale(currencyAmount, AssistPlugin.StationPriceMultiplier.Value);
-                    return;
-                }
             }
         }
     }
