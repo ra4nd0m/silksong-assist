@@ -70,14 +70,29 @@ namespace SilksongAssist
         private static bool _dumped;
 
         /// <summary>One-shot census used while datamining new content.</summary>
+        private static float _nextProbe;
+
         internal static void MaybeDump()
         {
-            if (_dumped || !AssistPlugin.LogEnemyAnimations.Value || ToolItemManager.Instance == null)
+            if (_dumped || !AssistPlugin.LogEnemyAnimations.Value)
             {
                 return;
             }
 
+            if (HeroController.instance == null || UnityEngine.Time.unscaledTime < _nextProbe)
+            {
+                return;
+            }
+
+            _nextProbe = UnityEngine.Time.unscaledTime + 5f;
+            if (ToolItemManager.Instance == null)
+            {
+                AssistPlugin.Log.LogInfo("[tool] census: tool manager not ready");
+                return;
+            }
+
             List<Entry> entries = Build();
+            AssistPlugin.Log.LogInfo($"[tool] census: {entries.Count} tools");
             if (entries.Count == 0)
             {
                 return;
@@ -88,6 +103,34 @@ namespace SilksongAssist
             {
                 AssistPlugin.Log.LogInfo($"[tool] {entry.Name} | {entry.Stats} | {entry.Description}");
             }
+
+            ToolDump.Write();
+        }
+
+        internal static List<ToolItem> All()
+        {
+            List<ToolItem> tools = new List<ToolItem>();
+            ToolItemManager manager = ToolItemManager.Instance;
+            if (manager == null)
+            {
+                return tools;
+            }
+
+            ToolItemList list = ToolList(manager);
+            if (list == null)
+            {
+                return tools;
+            }
+
+            foreach (ToolItem tool in list)
+            {
+                if (tool != null)
+                {
+                    tools.Add(tool);
+                }
+            }
+
+            return tools;
         }
 
         internal static List<Entry> Build()
