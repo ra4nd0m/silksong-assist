@@ -1,6 +1,12 @@
 {
   "_source": "hollowknight.wiki, fetched 2026-12-13",
+  "_notes": {
+    "Fleas": "30 in game, tracked by the save counter; the world dump has no flea placements, so the Companion cannot list them yet.",
+    "Mementos": "8 including Reeler's Memento, one each; the dump repeats Memento Garmond at caravan stops, so per-item totals would mislead.",
+    "Silk Heart": "3 in game, all boss drops. The dump has 5 placements across distinct scenes - boss arena and reward objects - so placed count over-reports."
+  },
   "Mask Shard": { "display": "Mask Shards", "total": 20 },
   "Spool Fragment": { "display": "Spool Fragments", "total": 18 },
-  "Crest Socket Unlocker": { "display": "Memory Lockets", "total": 23 }
+  "Crest Socket Unlocker": { "display": "Memory Lockets", "total": 23 },
+  "Silk Heart": { "display": "Silk Hearts", "total": 3 }
 }
