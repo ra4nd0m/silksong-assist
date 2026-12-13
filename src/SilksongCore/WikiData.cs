@@ -14,14 +14,15 @@ namespace SilksongCore
         public static void Load(string path)
         {
             Map.Clear();
-            if (string.IsNullOrEmpty(path) || !File.Exists(path))
+            string text = EmbeddedData.Read("scene_areas.json", path);
+            if (text == null)
             {
                 return;
             }
 
             try
             {
-                JObject root = JObject.Parse(File.ReadAllText(path));
+                JObject root = JObject.Parse(text);
                 foreach (JProperty property in root.Properties())
                 {
                     if (property.Name.StartsWith("_", StringComparison.Ordinal))
@@ -85,14 +86,15 @@ namespace SilksongCore
         public static void Load(string path)
         {
             Map.Clear();
-            if (string.IsNullOrEmpty(path) || !File.Exists(path))
+            string text = EmbeddedData.Read("wiki_totals.json", path);
+            if (text == null)
             {
                 return;
             }
 
             try
             {
-                JObject root = JObject.Parse(File.ReadAllText(path));
+                JObject root = JObject.Parse(text);
                 foreach (JProperty property in root.Properties())
                 {
                     if (property.Name.StartsWith("_", StringComparison.Ordinal) || !(property.Value is JObject value))

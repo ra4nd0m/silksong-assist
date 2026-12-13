@@ -139,15 +139,16 @@ namespace SilksongAssist
 
             _retryAt = Time.unscaledTime + 5f;
             string path = Path.Combine(Paths.PluginPath, "windup_manifest.json");
-            if (!File.Exists(path))
+            string text = SilksongCore.EmbeddedData.Read("windup_manifest.json", path);
+            if (text == null)
             {
-                WarnOnce($"Manifest: {path} missing, falling back to name heuristics");
+                WarnOnce($"Manifest: missing, falling back to name heuristics");
                 return;
             }
 
             try
             {
-                ManifestFile parsed = JsonConvert.DeserializeObject<ManifestFile>(File.ReadAllText(path));
+                ManifestFile parsed = JsonConvert.DeserializeObject<ManifestFile>(text);
                 if (parsed == null || parsed.enemies == null)
                 {
                     WarnOnce($"Manifest: {path} has no enemies object");

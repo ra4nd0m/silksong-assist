@@ -86,20 +86,21 @@ namespace SilksongAssist
         private void Load()
         {
             string path = Path.Combine(Paths.PluginPath, "collectibles.json");
-            if (!File.Exists(path))
-            {
-                if (!_warnedMissing)
-                {
-                    _warnedMissing = true;
-                    AssistPlugin.Log.LogWarning($"Map markers: {path} missing (will retry)");
-                }
-
-                return;
-            }
 
             try
             {
+                _placements.Clear();
                 _placements.AddRange(PlacementSet.Load(path));
+                if (_placements.Count == 0)
+                {
+                    if (!_warnedMissing)
+                    {
+                        _warnedMissing = true;
+                        AssistPlugin.Log.LogWarning($"Map markers: no placement data at {path} or embedded (will retry)");
+                    }
+
+                    return;
+                }
 
                 _loaded = true;
                 LoadIcons();

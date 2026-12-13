@@ -98,6 +98,7 @@ namespace SilksongCore
                 _persistent = Parse(path);
                 _stamp = stamp;
                 CoreLog.Info?.Invoke($"Save: loaded {_persistent.Count} scenes from {Path.GetFileName(path)}");
+                CoreEvents.RaiseSaveLoaded();
             }
             catch (Exception exception)
             {

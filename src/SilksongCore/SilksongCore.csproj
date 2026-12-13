@@ -26,4 +26,10 @@
     </Reference>
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\data\collectibles.json" LogicalName="SilksongCore.collectibles.json" />
+    <EmbeddedResource Include="..\..\data\scene_areas.json" LogicalName="SilksongCore.scene_areas.json" />
+    <EmbeddedResource Include="..\..\data\wiki_totals.json" LogicalName="SilksongCore.wiki_totals.json" />
+  </ItemGroup>
+
 </Project>

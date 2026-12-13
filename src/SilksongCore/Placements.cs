@@ -23,12 +23,13 @@ namespace SilksongCore
         public static List<Placement> Load(string path)
         {
             List<Placement> placements = new List<Placement>();
-            if (string.IsNullOrEmpty(path) || !File.Exists(path))
+            string text = EmbeddedData.Read("collectibles.json", path);
+            if (text == null)
             {
                 return placements;
             }
 
-            JArray array = JArray.Parse(File.ReadAllText(path));
+            JArray array = JArray.Parse(text);
             foreach (JToken token in array)
             {
                 placements.Add(

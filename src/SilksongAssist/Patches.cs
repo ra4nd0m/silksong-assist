@@ -33,12 +33,12 @@ namespace SilksongAssist
             }
 
             float mult = Mathf.Clamp(AssistPlugin.DamageTakenMultiplier.Value, 0f, 1f);
-            if (mult >= 1f)
+            if (mult < 1f)
             {
-                return true;
+                damageAmount = ScaleDamage(damageAmount, mult);
             }
 
-            damageAmount = ScaleDamage(damageAmount, mult);
+            SilksongCore.CoreEvents.RaiseHeroDamaged(damageAmount);
             return true;
         }
 

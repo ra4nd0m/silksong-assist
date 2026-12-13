@@ -52,6 +52,19 @@ namespace SilksongCompanion
             {
                 _key = parsed;
             }
+
+            CoreEvents.SaveLoaded += OnSaveLoaded;
+        }
+
+        private void OnSaveLoaded()
+        {
+            // A freshly read save invalidates the counts; refresh on the next frame.
+            _nextRefresh = 0f;
+        }
+
+        private void OnDestroy()
+        {
+            CoreEvents.SaveLoaded -= OnSaveLoaded;
         }
 
         private void Update()
