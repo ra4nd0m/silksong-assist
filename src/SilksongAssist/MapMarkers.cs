@@ -1,4 +1,5 @@
 using HarmonyLib;
+using SilksongCore;
 using BepInEx;
 using System;
 using System.Collections.Generic;
@@ -15,18 +16,6 @@ namespace SilksongAssist
     /// </summary>
     internal class MapMarkers : MonoBehaviour
     {
-        private sealed class Placement
-        {
-            public string Scene;
-            public string Id;
-            public string Item;
-            public string Category;
-            public float X;
-            public float Y;
-            public float SizeX;
-            public float SizeY;
-        }
-
         private sealed class Marker
         {
             public GameObject Object;
@@ -110,23 +99,7 @@ namespace SilksongAssist
 
             try
             {
-                JArray array = JArray.Parse(File.ReadAllText(path));
-                foreach (JToken token in array)
-                {
-                    _placements.Add(
-                        new Placement
-                        {
-                            Scene = (string)token["scene"],
-                            Id = (string)token["id"],
-                            Item = (string)token["item"],
-                            Category = (string)token["itemClass"],
-                            X = (float)token["x"],
-                            Y = (float)token["y"],
-                            SizeX = (float)token["sizeX"],
-                            SizeY = (float)token["sizeY"],
-                        }
-                    );
-                }
+                _placements.AddRange(PlacementSet.Load(path));
 
                 _loaded = true;
                 LoadIcons();

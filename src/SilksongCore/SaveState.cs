@@ -6,30 +6,27 @@ using System.Text;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 
-namespace SilksongAssist
+namespace SilksongCore
 {
     /// <summary>
-    /// Reads the most recent save file so the map can tell collected placements
-    /// from uncollected ones. The save is base64 + AES-ECB with a key from the
-    /// game binaries, wrapping plain JSON.
+    /// Resolves whether a placed collectible has been picked up. The live game
+    /// state is authoritative; the save file is only a fallback, because the game
+    /// writes it when the player rests rather than on every pickup.
     /// </summary>
-    internal static class SaveState
+    public static class SaveState
     {
         private static readonly byte[] Key = Encoding.UTF8.GetBytes("UKu52ePUBwetZ9wNX88o54dnfKRu0T1l");
         private static Dictionary<string, Dictionary<string, bool>> _persistent;
         private static DateTime _stamp;
         private static DateTime _checkedAt;
 
-        internal static bool IsFound(string scene, string id)
+        public static bool IsFound(string scene, string id)
         {
             if (scene == null || id == null)
             {
                 return false;
             }
 
-            // Live game state first: the save on disk is only written when the
-            // player rests, so a pickup made a minute ago would otherwise still
-            // look uncollected until the next session.
             if (TryLive(scene, id, out bool live))
             {
                 return live;
@@ -44,6 +41,11 @@ namespace SilksongAssist
             return _persistent.TryGetValue(scene, out Dictionary<string, bool> values)
                 && values.TryGetValue(id, out bool value)
                 && value;
+        }
+
+        public static void Invalidate()
+        {
+            _checkedAt = DateTime.MinValue;
         }
 
         private static bool TryLive(string scene, string id, out bool found)
@@ -95,11 +97,11 @@ namespace SilksongAssist
             {
                 _persistent = Parse(path);
                 _stamp = stamp;
-                AssistPlugin.Log.LogInfo($"Map markers: save loaded, {_persistent.Count} scenes");
+                CoreLog.Info?.Invoke($"Save: loaded {_persistent.Count} scenes from {Path.GetFileName(path)}");
             }
             catch (Exception exception)
             {
-                AssistPlugin.Log.LogWarning($"Map markers: save unreadable ({exception.Message})");
+                CoreLog.Warn?.Invoke($"Save: unreadable ({exception.Message})");
             }
         }
 
@@ -121,7 +123,7 @@ namespace SilksongAssist
 
             if (slot > 0)
             {
-                string expected = slot == 0 ? "user.dat" : $"user{slot}.dat";
+                string expected = $"user{slot}.dat";
                 foreach (string path in Directory.EnumerateFiles(root, expected, SearchOption.AllDirectories))
                 {
                     if (string.Equals(Path.GetFileName(path), expected, StringComparison.OrdinalIgnoreCase))
