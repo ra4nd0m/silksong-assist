@@ -15,8 +15,6 @@ namespace SilksongCompanion
     {
         internal static CompanionPlugin Instance;
 
-        internal static ConfigEntry<string> MenuKeyName;
-
         internal static ManualLogSource Log;
 
         private void Awake()
@@ -27,14 +25,8 @@ namespace SilksongCompanion
             SilksongCore.CoreLog.Info = message => Logger.LogInfo(message);
             SilksongCore.CoreLog.Warn = message => Logger.LogWarning(message);
 
-            MenuKeyName = Config.Bind(
-                "Menu",
-                "MenuKey",
-                "F7",
-                "Key that opens the progress panel. Default F7 so it does not collide with the assist menu.");
-
-            gameObject.AddComponent<CompanionMenu>();
-            Logger.LogInfo("Silksong Companion loaded. F7 for progress.");
+            SilksongCore.MenuRegistry.Register(new SilksongCore.MenuPage("Progress", ProgressPage.Build));
+            Logger.LogInfo("Silksong Companion loaded. Progress tab registered.");
         }
     }
 }

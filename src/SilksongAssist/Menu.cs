@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using BepInEx;
 using BepInEx.Configuration;
+using SilksongCore;
 using InControl;
 using UnityEngine;
 
@@ -24,6 +25,8 @@ namespace SilksongAssist
         private int _presetsRow;
         private PresetRow _presetRow;
         private readonly List<Row> _rows = new List<Row>();
+        private readonly List<MenuPage> _pages = new List<MenuPage>();
+        private int _pageIndex;
         private Rect[] _rowRects = new Rect[0];
         private KeyCode _menuKey = KeyCode.F8;
         private float _navRepeat;
@@ -81,7 +84,69 @@ namespace SilksongAssist
             AssistPlugin.MenuKeyName.SettingChanged += (_, __) => _menuKey = ParseKey(AssistPlugin.MenuKeyName.Value);
             _armedAt = Time.unscaledTime + 2f;
             _padMode = InputManager.ActiveDevice != null;
-            BuildRows();
+        }
+
+        private void BuildPages()
+        {
+            _pages.Clear();
+            _pages.Add(new MenuPage("Assist", () =>
+            {
+                BuildRows();
+                return new List<MenuRow>();
+            }));
+
+            foreach (MenuPage page in MenuRegistry.Pages)
+            {
+                _pages.Add(page);
+            }
+
+            AssistPlugin.Log.LogInfo($"Menu pages: {_pages.Count}");
+        }
+
+        private void LoadPage(int index)
+        {
+            if (_pages.Count == 0)
+            {
+                return;
+            }
+
+            _pageIndex = (index + _pages.Count) % _pages.Count;
+            _selected = 0;
+            _scroll = Vector2.zero;
+
+            if (_pageIndex == 0)
+            {
+                BuildRows();
+                return;
+            }
+
+            _rows.Clear();
+            foreach (MenuRow row in _pages[_pageIndex].Build())
+            {
+                _rows.Add(new ProxyRow(row));
+            }
+
+            RebuildFlat();
+        }
+
+        private void SwitchPage(int direction)
+        {
+            LoadPage(_pageIndex + direction);
+        }
+
+        private void RebuildFlat()
+        {
+            _visible.Clear();
+            for (int r = 0; r < _rows.Count; r++)
+            {
+                _visible.Add(new VisibleEntry { Row = r, Section = 0, Header = false });
+            }
+
+            _rowRects = new Rect[_visible.Count];
+            if (_selected >= _visible.Count)
+            {
+                _selected = Mathf.Max(0, _visible.Count - 1);
+            }
         }
 
         private static readonly InputControlType[] PadActivityButtons =
@@ -427,6 +492,19 @@ namespace SilksongAssist
 
         private void Navigate()
         {
+            if (Gamepad.Pressed(InputControlType.LeftBumper)
+                || (Input.GetKeyDown(KeyCode.Tab) && (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift))))
+            {
+                SwitchPage(-1);
+                return;
+            }
+
+            if (Gamepad.Pressed(InputControlType.RightBumper) || Input.GetKeyDown(KeyCode.Tab))
+            {
+                SwitchPage(1);
+                return;
+            }
+
             float dt = Time.unscaledDeltaTime;
             _navRepeat -= dt;
 
@@ -583,8 +661,13 @@ namespace SilksongAssist
             _freeze = TimeManager.CreateTimeControl(0f);
             Cursor.visible = true;
             Cursor.lockState = CursorLockMode.None;
+
+            // Pages are built here, not in Awake: other plugins register their
+            // tabs during their own Awake, which may run after ours.
+            BuildPages();
+            LoadPage(_pageIndex < _pages.Count ? _pageIndex : 0);
             ScrollToSelection();
-            AssistPlugin.Log.LogInfo("Menu opened");
+            AssistPlugin.Log.LogInfo($"Menu opened ({_pages.Count} tabs)");
         }
 
         private bool? _previousInputEnabled;
@@ -724,8 +807,31 @@ namespace SilksongAssist
             }
 
             GUI.Label(new Rect(panel.x + 28f, panel.y + 14f, panel.width - 56f, 40f), "Silksong Assist", _title);
-            GUI.Label(new Rect(panel.x + 30f, panel.y + 54f, panel.width - 60f, 24f),
-                Loc.T("The game is frozen while this is open. Changes apply immediately."), _subtitle);
+            if (_pages.Count > 1)
+            {
+                float tabWidth = (panel.width - 56f) / _pages.Count;
+                for (int t = 0; t < _pages.Count; t++)
+                {
+                    Rect tab = new Rect(panel.x + 28f + t * tabWidth, panel.y + 52f, tabWidth - 6f, 26f);
+                    Color tabColour = GUI.color;
+                    GUI.color = t == _pageIndex
+                        ? new Color(1f, 0.84f, 0.42f)
+                        : new Color(0.62f, 0.62f, 0.62f);
+                    if (GUI.Button(tab, _pages[t].Title, _subtitle))
+                    {
+                        LoadPage(t);
+                    }
+
+                    GUI.color = tabColour;
+                }
+            }
+            else
+            {
+                GUI.Label(
+                    new Rect(panel.x + 30f, panel.y + 54f, panel.width - 60f, 24f),
+                    Loc.T("The game is frozen while this is open. Changes apply immediately."),
+                    _subtitle);
+            }
 
             float footerLine = (_hint != null ? _hint.fontSize : 12) * 1.35f;
             float footerHeight = footerLine * 2f + 16f * (_styleScale <= 0f ? 1f : _styleScale);
@@ -1221,6 +1327,16 @@ namespace SilksongAssist
 
             float controlsRight = rect.x + contentWidth - 8f;
             float resetW = 58f * k;
+            if (row.ReadOnly)
+            {
+                if (!string.IsNullOrEmpty(row.DisplayValue))
+                {
+                    GUI.Label(new Rect(rect.xMax - 320f * k, ctrlY, 300f * k, ctrlH), row.DisplayValue, _value);
+                }
+
+                return;
+            }
+
             float resetX = controlsRight - resetW;
 
             if (!(_rows[_visible[index].Row] is ActionRow) && LineButton(new Rect(resetX, ctrlY, resetW, ctrlH), "reset", _button))
@@ -1375,6 +1491,10 @@ namespace SilksongAssist
 
             public virtual bool SupportsToggle => true;
 
+            public virtual bool ReadOnly => false;
+
+            public virtual string DisplayValue => null;
+
             public abstract bool IsOn { get; }
 
             public abstract void ToggleOnOff();
@@ -1433,6 +1553,33 @@ namespace SilksongAssist
             {
                 _entry.Value = (float)_entry.DefaultValue;
             }
+        }
+
+        private sealed class ProxyRow : Row
+        {
+            private readonly MenuRow _inner;
+
+            public ProxyRow(MenuRow inner)
+                : base(inner.Name, inner.Description)
+            {
+                _inner = inner;
+            }
+
+            public override bool SupportsToggle => _inner.SupportsToggle;
+
+            public override bool ReadOnly => _inner.ReadOnly;
+
+            public override string DisplayValue => _inner.Value;
+
+            public override bool IsOn => _inner.IsOn;
+
+            public override void ToggleOnOff() => _inner.ToggleOnOff();
+
+            public override void Adjust(int direction) => _inner.Adjust(direction);
+
+            public override void Activate() => _inner.Activate();
+
+            public override void Reset() => _inner.Reset();
         }
 
         private sealed class BoolRow : Row
