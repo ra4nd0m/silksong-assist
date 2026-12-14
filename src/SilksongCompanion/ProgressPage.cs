@@ -12,6 +12,8 @@ namespace SilksongCompanion
     /// </summary>
     internal static class ProgressPage
     {
+        private static bool _logged;
+
         private static readonly Dictionary<string, string> CategoryNames = new Dictionary<string, string>
         {
             { "CollectableItemBasic", "Pickups" },
@@ -88,6 +90,7 @@ namespace SilksongCompanion
                 rows.Add(new InfoRow(total.Display, note, $"{found} found"));
             }
 
+            Dictionary<string, int[]> byArea = new Dictionary<string, int[]>();
             foreach (SceneProgress scene in Progress.ByScene(placements))
             {
                 if (scene.Missing <= 0)
@@ -95,10 +98,39 @@ namespace SilksongCompanion
                     continue;
                 }
 
-                rows.Add(new InfoRow(
-                    Areas.Display(scene.Scene),
-                    scene.Scene,
-                    $"{scene.Missing} left of {scene.Placed}"));
+                string area = Areas.Display(scene.Scene);
+                if (!byArea.TryGetValue(area, out int[] counts))
+                {
+                    counts = new int[2];
+                    byArea[area] = counts;
+                }
+
+                counts[0] += scene.Missing;
+                counts[1] += scene.Placed;
+            }
+
+            List<KeyValuePair<string, int[]>> ordered = new List<KeyValuePair<string, int[]>>(byArea);
+            ordered.Sort((a, b) =>
+            {
+                int cmp = b.Value[0].CompareTo(a.Value[0]);
+                return cmp != 0 ? cmp : string.Compare(a.Key, b.Key, StringComparison.OrdinalIgnoreCase);
+            });
+
+            if (!_logged && ordered.Count > 0)
+            {
+                _logged = true;
+                string sample = string.Empty;
+                for (int i = 0; i < ordered.Count && i < 6; i++)
+                {
+                    sample += (sample.Length > 0 ? ", " : string.Empty) + ordered[i].Key;
+                }
+
+                CompanionPlugin.Log.LogInfo($"Progress areas: {sample}");
+            }
+
+            foreach (KeyValuePair<string, int[]> area in ordered)
+            {
+                rows.Add(new InfoRow(area.Key, string.Empty, $"{area.Value[0]} left of {area.Value[1]}"));
             }
 
             return rows;

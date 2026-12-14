@@ -5,15 +5,29 @@ using Newtonsoft.Json.Linq;
 
 namespace SilksongCore
 {
-    /// <summary>Scene id to a human area name, by the longest matching prefix.</summary>
+    /// <summary>
+    /// Scene id to a human area name, by the longest matching prefix. When a
+    /// prefix carries a MapZone key the name comes from the game's own
+    /// "Map Zones" language sheet, so it is localised exactly like the map.
+    /// </summary>
     public static class Areas
     {
-        private static readonly Dictionary<string, string> Map =
+        private sealed class Entry
+        {
+            public string Key;
+            public string Name;
+        }
+
+        private static readonly Dictionary<string, Entry> Map =
+            new Dictionary<string, Entry>(StringComparer.OrdinalIgnoreCase);
+
+        private static readonly Dictionary<string, string> Localised =
             new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
         public static void Load(string path)
         {
             Map.Clear();
+            Localised.Clear();
             string text = EmbeddedData.Read("scene_areas.json", path);
             if (text == null)
             {
@@ -30,7 +44,22 @@ namespace SilksongCore
                         continue;
                     }
 
-                    Map[property.Name] = (string)property.Value;
+                    if (property.Value is JObject value)
+                    {
+                        Map[property.Name] = new Entry
+                        {
+                            Key = (string)value["key"] ?? string.Empty,
+                            Name = (string)value["name"] ?? property.Name,
+                        };
+                    }
+                    else
+                    {
+                        Map[property.Name] = new Entry
+                        {
+                            Key = string.Empty,
+                            Name = (string)property.Value ?? property.Name,
+                        };
+                    }
                 }
             }
             catch (Exception error)
@@ -47,7 +76,7 @@ namespace SilksongCore
             }
 
             string best = null;
-            foreach (KeyValuePair<string, string> pair in Map)
+            foreach (KeyValuePair<string, Entry> pair in Map)
             {
                 bool matches = scene.Equals(pair.Key, StringComparison.OrdinalIgnoreCase)
                     || scene.StartsWith(pair.Key + "_", StringComparison.OrdinalIgnoreCase);
@@ -59,7 +88,17 @@ namespace SilksongCore
 
             if (best != null)
             {
-                return Map[best];
+                Entry entry = Map[best];
+                if (!string.IsNullOrEmpty(entry.Key))
+                {
+                    string localised = Localise(entry.Key);
+                    if (!string.IsNullOrEmpty(localised))
+                    {
+                        return localised;
+                    }
+                }
+
+                return entry.Name;
             }
 
             int separator = scene.IndexOf('_');
@@ -67,6 +106,34 @@ namespace SilksongCore
             return prefix.Length == 0
                 ? scene
                 : char.ToUpperInvariant(prefix[0]) + prefix.Substring(1);
+        }
+
+        private static string Localise(string zoneKey)
+        {
+            if (Localised.TryGetValue(zoneKey, out string cached))
+            {
+                return cached;
+            }
+
+            string value = null;
+            try
+            {
+                string raw = TeamCherry.Localization.Language.Get(zoneKey, "Map Zones");
+                // Missing keys come back wrapped as #!#KEY#!#; treat those as a miss.
+                if (!string.IsNullOrEmpty(raw)
+                    && !string.Equals(raw, zoneKey, StringComparison.OrdinalIgnoreCase)
+                    && raw.IndexOf("#!#", StringComparison.Ordinal) < 0)
+                {
+                    value = raw.Replace("<br>", " ").Trim();
+                }
+            }
+            catch (Exception)
+            {
+                // Language not ready or sheet missing; fall back to the English name.
+            }
+
+            Localised[zoneKey] = value;
+            return value;
         }
     }
 
