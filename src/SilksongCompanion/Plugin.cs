@@ -10,7 +10,7 @@ namespace SilksongCompanion
     /// placement data and live save state through SilksongCore, and shows what is
     /// still missing without touching a single game hook.
     /// </summary>
-    [BepInPlugin("elena.silksong.companion", "Silksong Companion", "0.1.0")]
+    [BepInPlugin("elena.silksong.companion", "Silksong Companion", "0.2.0")]
     public class CompanionPlugin : BaseUnityPlugin
     {
         internal static CompanionPlugin Instance;

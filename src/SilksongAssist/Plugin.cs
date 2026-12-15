@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace SilksongAssist
 {
-    [BepInPlugin(PluginGuid, "Silksong Assist", "0.1.0")]
+    [BepInPlugin(PluginGuid, "Silksong Assist", "0.2.0")]
     public class AssistPlugin : BaseUnityPlugin
     {
         public const string PluginGuid = "elena.silksong.assist";

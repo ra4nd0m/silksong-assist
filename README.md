@@ -11,7 +11,8 @@ it can be turned off without losing the value it was tuned to.
 
 ## Install
 
-Copy `SilksongAssist.dll` and `windup_manifest.json` into
+Copy `SilksongAssist.dll`, `SilksongCore.dll`, `SilksongCompanion.dll`,
+`windup_manifest.json` and the `Localization` folder into
 `<game folder>/BepInEx/plugins/`, start the game once, then edit
 `BepInEx/config/elena.silksong.assist.cfg` or use the in-game menu.
 
@@ -100,6 +101,12 @@ entry simply falls back to English. Russian ships as the first translation.
 effects (shredding, spearing, searing), poison and zap ticks, silk cost, cooldown
 and capacity, plus your current nail damage, crest and equipped tools. Values are
 read live from the game, so crest and upgrade changes show up immediately.
+
+**Progress companion** - a separate plugin, `SilksongCompanion.dll`, adds a
+Progress tab to the same menu: missing and found counts for pickups, relics,
+mementos, tools and quest items, broken down by area with the game's localised
+zone names. It reads the save file and the embedded placement data without
+hooking combat, so it can be removed without affecting the assist.
 
 **Map overlay** - markers on the full map for mask shards, spool fragments and
 memory lockets, drawn in the same space as the compass. Hornet's own position is
@@ -235,6 +242,7 @@ Without the icons the overlay falls back to coloured dots, so the mod still work
 
 ```
 dotnet build src/SilksongAssist/SilksongAssist.csproj -c Release
+dotnet build src/SilksongCompanion/SilksongCompanion.csproj -c Release
 ```
 
 The project references the game's own assemblies via `GameDir` in
@@ -256,7 +264,8 @@ dotnet build src/SilksongAssist/SilksongAssist.csproj -c Release -p:GameDir="D:\
 
 ## Uninstall
 
-Delete `SilksongAssist.dll` from `BepInEx/plugins`, or remove BepInEx entirely
+Delete `SilksongAssist.dll`, `SilksongCore.dll` and `SilksongCompanion.dll` from
+`BepInEx/plugins`, or remove BepInEx entirely
 (`winhttp.dll`, `doorstop_config.ini`, the `BepInEx` folder).
 
 The map markers use the game's own item sprites. `tools/extract_map_icons.py`

@@ -5,7 +5,7 @@
     <LangVersion>latest</LangVersion>
     <AssemblyName>SilksongCompanion</AssemblyName>
     <RootNamespace>SilksongCompanion</RootNamespace>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <GameDir>C:\Program Files (x86)\Steam\steamapps\common\Hollow Knight Silksong</GameDir>
     <ManagedDir>$(GameDir)\Hollow Knight Silksong_Data\Managed</ManagedDir>
     <BepInExCore>$(GameDir)\BepInEx\core</BepInExCore>
